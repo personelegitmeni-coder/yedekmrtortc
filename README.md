@@ -696,15 +696,41 @@
     <img id="lightbox-img" src="" alt="Duyuru Görseli" />
   </div>
 
-  <!-- SİLME / DÜZENLEME / PDF / EXCEL ŞİFRE MODALI -->
+  <!-- SİLME / DÜZENLEME / PDF / EXCEL / MAİL ŞİFRE MODALI -->
   <div id="pinModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 id="pinModalTitle" style="font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">Yetkili Şifresi</h3>
-      <p style="font-size: 12.5px; color: #64748b; margin-bottom: 12px;">Düzenleme, silme veya PDF/Excel çıktı işlemi için şifreyi giriniz.</p>
+      <p style="font-size: 12.5px; color: #64748b; margin-bottom: 12px;">Düzenleme, silme, eğitim kaydı, mail gönderimi veya PDF/Excel çıktı işlemi için şifreyi giriniz.</p>
       <input type="password" id="pinInput" class="java-input" inputmode="numeric" style="text-align: center; letter-spacing: 3px; font-weight: 800; margin-bottom: 12px;" placeholder="••••••" onkeydown="if(event.key==='Enter') confirmPinModal()" />
       <div style="display: flex; gap: 8px; justify-content: center;">
         <button type="button" class="j-btn j-btn-red" onclick="confirmPinModal()">Onayla</button>
         <button type="button" class="j-btn j-btn-light" onclick="closePinModal()">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARAÇ ARIZALARI MAİL GÖNDERME MODALI -->
+  <div id="emailModal" class="modal-backdrop">
+    <div class="modal-box" style="text-align: left; max-width: 460px;">
+      <h3 style="font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">
+        <i class="fa-solid fa-envelope-circle-check" style="color: #2563eb;"></i> Araç Arızaları Raporu Gönder
+      </h3>
+      <p style="font-size: 12.5px; color: #64748b; margin-bottom: 12px;">
+        Filtrelenmiş ve plakaya göre gruplanmış arıza listesi e-posta olarak gönderilir.
+      </p>
+      <div class="java-field" style="margin-bottom: 12px;">
+        <label class="java-label" for="reportEmailTo">Alıcı E-Posta Adresi</label>
+        <input type="email" id="reportEmailTo" class="java-input" inputmode="email" placeholder="ornek@firma.com" onkeydown="if(event.key==='Enter') submitFaultEmailReport()" />
+      </div>
+      <div class="java-field" style="margin-bottom: 14px;">
+        <label class="java-label" for="reportEmailNote">Ek Not (İsteğe Bağlı)</label>
+        <textarea id="reportEmailNote" class="java-textarea" style="min-height: 54px;" placeholder="Vardiya notu veya açıklama..."></textarea>
+      </div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
+        <button type="button" class="j-btn j-btn-blue" id="sendFaultEmailBtn" onclick="submitFaultEmailReport()">
+          <i class="fa-solid fa-paper-plane"></i> Gönder
+        </button>
+        <button type="button" class="j-btn j-btn-light" onclick="closeEmailModal()">İptal</button>
       </div>
     </div>
   </div>
@@ -906,17 +932,12 @@
           </div>
         </div>
 
-        <!-- 4. ÖZLÜK BİLGİLERİM EKRANI -->
-        <div id="personnel-profile-view" class="view-panel">
-          <div class="panel-wrapper" style="max-width: 1050px;" id="personnel-profile-content"></div>
-        </div>
-
-        <!-- 5. DİNAMİK JAVA FORM & TABLO MODÜL EKRANI -->
+        <!-- 4. DİNAMİK JAVA FORM & TABLO MODÜL EKRANI -->
         <div id="module-workspace-view" class="view-panel">
           <div class="panel-wrapper" id="module-workspace-content"></div>
         </div>
 
-        <!-- 6. SİTE İÇİ ÖZEL SEKME EKRANI (IFRAME) -->
+        <!-- 5. SİTE İÇİ ÖZEL SEKME EKRANI (IFRAME) -->
         <div id="custom-tab-view" class="view-panel iframe-panel">
           <div class="custom-tab-shell">
             <div class="custom-tab-bar">
@@ -934,7 +955,7 @@
           </div>
         </div>
 
-        <!-- 7. ADMIN PANELİ -->
+        <!-- 6. ADMIN PANELİ -->
         <div id="admin-view" class="view-panel">
           <div class="panel-wrapper" style="max-width: 1220px;">
             <div id="admin-login-box" class="admin-card" style="max-width: 420px; margin: 20px auto;">
@@ -1139,23 +1160,22 @@
     ];
 
     const BUILTIN_TABS = [
-      "ANA EKRAN", "ÖZLÜK BİLGİLERİM", "DUYURULAR", "ACİL DURUM TELEFONLARI",
-      "FİRMALAR", "GÜNLÜK LOG", "HİDRANT", "YSC", "EĞİTİMLER", "SUNUMLAR", "EKİPMANLAR", "ARAÇ ARIZALARI"
+      "ANA EKRAN", "FİRMALAR", "GÜNLÜK LOG", "HİDRANT", "YSC", "EKİPMANLAR",
+      "EĞİTİMLER", "SUNUMLAR", "ARAÇ ARIZALARI", "DUYURULAR", "ACİL DURUM TELEFONLARI"
     ];
 
     const baseMenuItems = [
       { key: "ANA EKRAN", title: "ANA EKRAN", isHome: true, icon: "fa-fire-flame-curved" },
-      { key: "ÖZLÜK BİLGİLERİM", title: "ÖZLÜK BİLGİLERİM", isPersonnelProfile: true, icon: "fa-id-card", desc: "Kişisel özlük, beden, kan grubu ve iletişim bilgileriniz", accent: "#0f172a", soft: "#f1f5f9" },
-      { key: "DUYURULAR", title: "DUYURULAR", isAnnouncements: true, icon: "fa-bullhorn", desc: "Vardiya Amiri resmi duyuruları ve saha görselleri", accent: "#b91c1c", soft: "#fef2f2" },
-      { key: "ACİL DURUM TELEFONLARI", title: "ACİL DURUM TELEFONLARI", isEmergencyPhones: true, icon: "fa-phone-volume", desc: "AOSB ihbar, vardiya, jandarma, OSGB ve birim hatları", accent: "#dc2626", soft: "#fef2f2" },
       { key: "FİRMALAR", title: "FİRMALAR", moduleKey: "Firmalar", icon: "fa-building", desc: "Firma kayıtları, harita konum ve iletişim bilgileri", accent: "#dc2626", soft: "#fef2f2" },
       { key: "GÜNLÜK LOG", title: "GÜNLÜK LOG", moduleKey: "Gunluk_Log", icon: "fa-clipboard-list", desc: "Vardiya vukuat, çıkış/dönüş saatleri ve görev kayıtları", accent: "#ea580c", soft: "#fff7ed" },
       { key: "HİDRANT", title: "HİDRANT", moduleKey: "Hidrant", icon: "fa-faucet-drip", desc: "Hidrant basınç, marka, durum ve renkli harita pinleri", accent: "#0284c7", soft: "#f0f9ff" },
       { key: "YSC", title: "YSC", moduleKey: "YSC", icon: "fa-fire-extinguisher", desc: "Yangın söndürme tüpleri birim ve periyodik kontrolleri", accent: "#b91c1c", soft: "#fef2f2" },
+      { key: "EKİPMANLAR", title: "EKİPMANLAR", moduleKey: "Ekipmanlar", icon: "fa-toolbox", desc: "Araç dolap malzemeleri ve araçlar arası değişim takibi", accent: "#0f172a", soft: "#f1f5f9" },
       { key: "EĞİTİMLER", title: "EĞİTİMLER", moduleKey: "Egitimler", icon: "fa-graduation-cap", desc: "Eğitmen, katılan ve katılmayan personel eğitim kayıtları", accent: "#16a34a", soft: "#f0fdf4" },
       { key: "SUNUMLAR", title: "SUNUMLAR", moduleKey: "Sunumlar", icon: "fa-person-chalkboard", desc: "Eğitim sunumları ve bağlantı arşivi", accent: "#7c3aed", soft: "#f5f3ff" },
-      { key: "EKİPMANLAR", title: "EKİPMANLAR", moduleKey: "Ekipmanlar", icon: "fa-toolbox", desc: "Araç dolap malzemeleri ve araçlar arası değişim takibi", accent: "#0f172a", soft: "#f1f5f9" },
-      { key: "ARAÇ ARIZALARI", title: "ARAÇ ARIZALARI", moduleKey: "Arac_Arizalari", icon: "fa-truck-medical", desc: "Araç arıza, bakım/onarım süreci ve firma kayıtları", accent: "#d97706", soft: "#fffbeb" }
+      { key: "ARAÇ ARIZALARI", title: "ARAÇ ARIZALARI", moduleKey: "Arac_Arizalari", icon: "fa-truck-medical", desc: "Araç arıza, bakım/onarım süreci ve firma kayıtları", accent: "#d97706", soft: "#fffbeb" },
+      { key: "DUYURULAR", title: "DUYURULAR", isAnnouncements: true, icon: "fa-bullhorn", desc: "Vardiya Amiri resmi duyuruları ve saha görselleri", accent: "#b91c1c", soft: "#fef2f2" },
+      { key: "ACİL DURUM TELEFONLARI", title: "ACİL DURUM TELEFONLARI", isEmergencyPhones: true, icon: "fa-phone-volume", desc: "AOSB ihbar, vardiya, jandarma, OSGB ve birim hatları", accent: "#dc2626", soft: "#fef2f2" }
     ];
 
     let state = {
@@ -1206,6 +1226,7 @@
     let bannerCountdownInterval = null;
     let navigationHistory = [{ type: "tab", key: "ANA EKRAN" }];
     let isGoingBack = false;
+    let isBootstrapping = false;
 
     /* HİDRANT HARİTA DURUMU */
     let hydrantMapInstance = null;
@@ -1406,23 +1427,28 @@
       renderMenu();
       renderHomeCards();
       renderAnnouncementsFeed();
-      renderPersonnelProfileView();
       if (isAdminAuthenticated) renderAdminPanel();
-      if (activeModuleKey) renderModuleWorkspace(activeModuleKey);
+      if (activeModuleKey && editingRecordRowIndex === null) renderModuleWorkspace(activeModuleKey);
     }
 
     async function syncAllFromSheet(showBannerIfNew) {
       const lbl = document.getElementById("sync-status-label");
       if (!hasBackend()) {
         if (lbl) lbl.innerText = "Yerel Mod • Google Sheet URL Bağlı";
-        renderMenu(); renderHomeCards(); renderAnnouncementsFeed(); renderPersonnelProfileView();
+        renderMenu(); renderHomeCards(); renderAnnouncementsFeed();
         return;
       }
+      if (isBootstrapping) return;
+      isBootstrapping = true;
       try {
         if (lbl) lbl.innerText = "Google Sheet Senkronize Ediliyor...";
         const data = await apiGet({ action: "bootstrap", tc: currentSessionUser.tc || "", role: isAdminAuthenticated ? "ADMIN" : (currentSessionUser.role || "USER") });
         if (data && data.ok) {
+          const activeKey = document.getElementById("current-page-title")?.getAttribute("data-active-key");
           applyServerData(data);
+          if (activeKey && activeKey !== "ANA EKRAN" && activeKey !== "ADMIN") {
+            openTabByKey(activeKey, true);
+          }
           if (lbl) lbl.innerText = `Google Sheet Senkronize (${formatTimeTR(new Date())})`;
           if (state.announcements.length > 0) {
             const latest = state.announcements[0];
@@ -1435,6 +1461,8 @@
         }
       } catch (e) {
         if (lbl) lbl.innerText = "Bağlantı Bekleniyor";
+      } finally {
+        isBootstrapping = false;
       }
     }
 
@@ -1452,7 +1480,6 @@
       renderMenu();
       renderHomeCards();
       renderAdminNewPersonnelTabs();
-      renderPersonnelProfileView();
       openTabByKey("ANA EKRAN", true);
       await syncAllFromSheet(false);
       await checkInitialLockScreen();
@@ -1550,10 +1577,6 @@
       if (item.isHome) {
         activeModuleKey = null; activeCustomTabObj = null;
         document.getElementById("home-dashboard").style.display = "block";
-      } else if (item.isPersonnelProfile) {
-        activeModuleKey = null; activeCustomTabObj = null;
-        document.getElementById("personnel-profile-view").style.display = "block";
-        renderPersonnelProfileView();
       } else if (item.isAnnouncements) {
         activeModuleKey = null; activeCustomTabObj = null;
         document.getElementById("announcements-view").style.display = "block";
@@ -1575,7 +1598,6 @@
         activeHydrantStatusFilter = "ALL";
         document.getElementById("module-workspace-view").style.display = "block";
         renderModuleWorkspace(item.moduleKey);
-        if (item.moduleKey === "YSC") fetchHydrantLocationToInput("jf_KONUM", null, true);
       }
     }
 
@@ -1650,38 +1672,6 @@
       document.getElementById("portal-lock-screen").style.display = "flex";
     }
 
-    /* KULLANICI ÖZLÜK BİLGİLERİ */
-    function getCurrentUserProfileRecord() {
-      if (!currentSessionUser.tc) return null;
-      return (state.personnel || []).find(p => String(p.tc || "").replace(/\D/g, "") === String(currentSessionUser.tc).replace(/\D/g, "")) || null;
-    }
-
-    function renderPersonnelProfileView() {
-      const wrap = document.getElementById("personnel-profile-content");
-      if (!wrap) return;
-      if (!currentSessionUser.tc) {
-        wrap.innerHTML = `<div class="java-card"><div class="java-card-header"><div class="java-card-title"><i class="fa-solid fa-id-card"></i> ÖZLÜK BİLGİLERİM</div></div><p style="font-size:13.5px;color:#334155;margin-bottom:12px;">Özlük bilgilerinizi görüntülemek için T.C. Kimlik Numaranız ile giriş yapmalısınız.</p><button type="button" class="j-btn j-btn-red" onclick="document.getElementById('portal-lock-screen').style.display='flex';"><i class="fa-solid fa-right-to-bracket"></i> T.C. ile Giriş Yap</button></div>`;
-        return;
-      }
-      const rec = getCurrentUserProfileRecord();
-      if (!rec) {
-        wrap.innerHTML = `<div class="java-card"><div class="java-card-header"><div class="java-card-title"><i class="fa-solid fa-id-card"></i> ÖZLÜK BİLGİLERİM</div></div><p style="font-size:13px;color:#64748b;">T.C. Kimlik No (<strong>${escapeHtml(currentSessionUser.tc)}</strong>) için özlük kaydı bulunamadı.</p><div class="btn-row-java"><button type="button" class="j-btn j-btn-blue" onclick="syncAllFromSheet(false)"><i class="fa-solid fa-rotate"></i> Bilgileri Getir</button></div></div>`;
-        return;
-      }
-      const items = [
-        { label: "TC KİMLİK NO", val: rec.tc }, { label: "ADI SOYADI", val: rec.adSoyad },
-        { label: "TELEFONU", val: rec.telefonu }, { label: "KAN GRUBU", val: rec.kanGrubu },
-        { label: "ADRESİ", val: rec.adresi }, { label: "YAKINI AD SOYAD", val: rec.yakiniAdSoyad },
-        { label: "YAKINI TELEFON", val: rec.yakiniTelefon }, { label: "NOMEX BEDEN ÖLÇÜSÜ", val: rec.nomexBeden },
-        { label: "NOMEX BOT NUMARASI", val: rec.nomexBot }, { label: "PANTOLON BEDENİ", val: rec.pantolonBedeni },
-        { label: "MONT BEDENİ", val: rec.montBedeni }, { label: "TİŞÖRT BEDENİ", val: rec.tisortBedeni },
-        { label: "İLK YARDIMCI KART GEÇERLLİLİK TARİHİ", val: rec.ilkYardimTarihi },
-        { label: "GÖREVİ", val: rec.gorevi }, { label: "EN SON MEZUN OLDUĞU OKUL", val: rec.mezunOkul },
-        { label: "AÇIKLAMA", val: rec.aciklama }
-      ];
-      wrap.innerHTML = `<div class="java-card"><div class="java-card-header"><div class="java-card-title"><i class="fa-solid fa-id-card"></i> ÖZLÜK BİLGİLERİM • ${escapeHtml(rec.adSoyad || currentSessionUser.name)}</div><span class="badge-aktif">KİŞİSEL ÖZLÜK KAYDI</span></div><div class="ozluk-grid">${items.map(it => `<div class="ozluk-item"><small>${escapeHtml(it.label)}</small><strong>${escapeHtml(it.val || "-")}</strong></div>`).join("")}</div></div>`;
-    }
-
     async function checkInitialLockScreen() {
       const isUnlockedSession = sessionStorage.getItem("portal_unlocked") === "true";
       document.getElementById("portal-lock-screen").style.display = (!!state.settings.lockEnabled && !isUnlockedSession) ? "flex" : "none";
@@ -1700,46 +1690,52 @@
       const tc = document.getElementById("portal-tc-input").value.replace(/\D/g, "").trim();
       const pass = document.getElementById("portal-pass-input").value.trim();
       const errEl = document.getElementById("portal-lock-error");
+      const loginBtn = document.getElementById("portal-login-btn");
       if (tc.length !== 11) { errEl.innerText = "Lütfen 11 haneli T.C. Kimlik Numaranızı giriniz!"; errEl.style.display = "block"; return; }
       if (!pass) { errEl.innerText = "Lütfen portal giriş şifresini giriniz!"; errEl.style.display = "block"; return; }
 
-      if (tc === (state.settings.adminTc || ADMIN_TC) && pass === (state.settings.adminPass || ADMIN_PASS)) {
-        persistSessionUser({ tc: ADMIN_TC, name: "Murat ORTAÇ", role: "ADMIN", allowedTabs: ["ALL"] });
-        isAdminAuthenticated = true;
+      if (loginBtn) loginBtn.disabled = true;
+      try {
+        if (tc === (state.settings.adminTc || ADMIN_TC) && pass === (state.settings.adminPass || ADMIN_PASS)) {
+          persistSessionUser({ tc: ADMIN_TC, name: "Murat ORTAÇ", role: "ADMIN", allowedTabs: ["ALL"] });
+          isAdminAuthenticated = true;
+          document.getElementById("portal-lock-screen").style.display = "none";
+          errEl.style.display = "none";
+          await syncAllFromSheet(false);
+          openTabByKey("ANA EKRAN", true);
+          return;
+        }
+
+        if (hasBackend()) {
+          try {
+            const res = await apiPost({ action: "login", tc: tc, password: pass, device: navigator.platform || "Mobil/Web" });
+            if (res && res.ok && res.allowed) {
+              persistSessionUser(res.user || { tc: tc, name: tc, role: "PERSONEL", allowedTabs: ["ALL"] });
+              document.getElementById("portal-lock-screen").style.display = "none";
+              errEl.style.display = "none";
+              await syncAllFromSheet(false);
+              openTabByKey("ANA EKRAN", true);
+            } else {
+              errEl.innerText = (res && res.message) ? res.message : "Giriş reddedildi!";
+              errEl.style.display = "block";
+            }
+            return;
+          } catch (e) {}
+        }
+
+        if (pass !== (state.settings.sharedPassword || "12345")) { errEl.innerText = "Portal giriş şifresi hatalı!"; errEl.style.display = "block"; return; }
+        const person = state.personnel.find(p => p.tc && p.tc === tc);
+        if (!person) { errEl.innerText = "Bu T.C. Kimlik Numarası tanımlı değil!"; errEl.style.display = "block"; return; }
+        if (person.durum !== "AKTIF") { errEl.innerText = "Kullanıcı durumu PASİF!"; errEl.style.display = "block"; return; }
+
+        persistSessionUser({ tc: person.tc, name: person.adSoyad, role: "PERSONEL", allowedTabs: person.allowedTabs || ["ALL"] });
         document.getElementById("portal-lock-screen").style.display = "none";
         errEl.style.display = "none";
-        await syncAllFromSheet(false);
+        renderMenu(); renderHomeCards();
         openTabByKey("ANA EKRAN", true);
-        return;
+      } finally {
+        if (loginBtn) loginBtn.disabled = false;
       }
-
-      if (hasBackend()) {
-        try {
-          const res = await apiPost({ action: "login", tc: tc, password: pass, device: navigator.platform || "Mobil/Web" });
-          if (res && res.ok && res.allowed) {
-            persistSessionUser(res.user || { tc: tc, name: tc, role: "PERSONEL", allowedTabs: ["ALL"] });
-            document.getElementById("portal-lock-screen").style.display = "none";
-            errEl.style.display = "none";
-            await syncAllFromSheet(false);
-            openTabByKey("ÖZLÜK BİLGİLERİM");
-          } else {
-            errEl.innerText = (res && res.message) ? res.message : "Giriş reddedildi!";
-            errEl.style.display = "block";
-          }
-          return;
-        } catch (e) {}
-      }
-
-      if (pass !== (state.settings.sharedPassword || "12345")) { errEl.innerText = "Portal giriş şifresi hatalı!"; errEl.style.display = "block"; return; }
-      const person = state.personnel.find(p => p.tc && p.tc === tc);
-      if (!person) { errEl.innerText = "Bu T.C. Kimlik Numarası tanımlı değil!"; errEl.style.display = "block"; return; }
-      if (person.durum !== "AKTIF") { errEl.innerText = "Kullanıcı durumu PASİF!"; errEl.style.display = "block"; return; }
-
-      persistSessionUser({ tc: person.tc, name: person.adSoyad, role: "PERSONEL", allowedTabs: person.allowedTabs || ["ALL"] });
-      document.getElementById("portal-lock-screen").style.display = "none";
-      errEl.style.display = "none";
-      renderMenu(); renderHomeCards(); renderPersonnelProfileView();
-      openTabByKey("ÖZLÜK BİLGİLERİM");
     }
 
     function requestProtectedAction(title, callback) {
@@ -1971,7 +1967,7 @@
       if (hasBackend()) { const res = await apiPost(Object.assign({ action: "addPersonnel" }, payload)); if (res && res.ok) applyServerData(res); }
       else { state.personnel.push({ _rowIndex: state.personnel.length + 2, tc, adSoyad, telefonu: payload["TELEFONU"], kanGrubu: payload["KAN GRUBU"], adresi: payload["ADRESİ"], yakiniAdSoyad: payload["YAKINI AD SOYAD"], yakiniTelefon: payload["YAKINI TELEFON"], nomexBeden: payload["NOMEX BEDEN ÖLÇÜSÜ"], nomexBot: payload["NOMEX BOT NUMARASI"], pantolonBedeni: payload["PANTOLON BEDENİ"], montBedeni: payload["MONT BEDENİ"], tisortBedeni: payload["TİŞÖRT BEDENİ"], ilkYardimTarihi: payload["İLK YARDIMCI KART GEÇERLLİLİK TARİHİ"], gorevi: payload["GÖREVİ"], mezunOkul: payload["EN SON MEZUN OLDUĞU OKUL"], aciklama: payload["AÇIKLAMA"], durum: payload.durum, allowedTabs: allowedTabs.length ? allowedTabs : ["ALL"], eklenmeTarihi: formatDateTR(new Date()) }); renderAdminPersonnelTable(); }
       ["new-pers-tc", "new-pers-name", "new-pers-tel", "new-pers-kan", "new-pers-adres", "new-pers-yakini-ad", "new-pers-yakini-tel", "new-pers-nomex", "new-pers-bot", "new-pers-pantolon", "new-pers-mont", "new-pers-tisort", "new-pers-ilkyardim", "new-pers-role", "new-pers-okul", "new-pers-aciklama"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
-      if (activeModuleKey) renderModuleWorkspace(activeModuleKey); renderPersonnelProfileView(); showAdminSavedMsg();
+      if (activeModuleKey) renderModuleWorkspace(activeModuleKey); showAdminSavedMsg();
     }
     function openEditPersonModal(rowIndex) {
       const p = (state.personnel || []).find(item => Number(item._rowIndex) === Number(rowIndex)); if (!p) return;
@@ -1989,7 +1985,7 @@
       requestProtectedAction("Personel Özlük Düzenleme Şifresi", async () => {
         if (hasBackend()) { const res = await apiPost(Object.assign({ action: "updatePersonnel", rowIndex, durum: p.durum || "AKTIF", allowedTabs: p.allowedTabs || ["ALL"] }, updatedPayload)); if (res && res.ok) applyServerData(res); }
         else { Object.assign(p, { tc: updatedPayload["TC KİMLİK NO"], adSoyad: updatedPayload["ADI SOYADI"], telefonu: updatedPayload["TELEFONU"], kanGrubu: updatedPayload["KAN GRUBU"], adresi: updatedPayload["ADRESİ"], yakiniAdSoyad: updatedPayload["YAKINI AD SOYAD"], yakiniTelefon: updatedPayload["YAKINI TELEFON"], nomexBeden: updatedPayload["NOMEX BEDEN ÖLÇÜSÜ"], nomexBot: updatedPayload["NOMEX BOT NUMARASI"], pantolonBedeni: updatedPayload["PANTOLON BEDENİ"], montBedeni: updatedPayload["MONT BEDENİ"], tisortBedeni: updatedPayload["TİŞÖRT BEDENİ"], ilkYardimTarihi: updatedPayload["İLK YARDIMCI KART GEÇERLLİLİK TARİHİ"], gorevi: updatedPayload["GÖREVİ"], mezunOkul: updatedPayload["EN SON MEZUN OLDUĞU OKUL"], aciklama: updatedPayload["AÇIKLAMA"] }); renderAdminPersonnelTable(); }
-        closeEditPersonModal(); renderPersonnelProfileView(); showAdminSavedMsg();
+        closeEditPersonModal(); showAdminSavedMsg();
       });
     }
     function openPermModal(rowIndex) {
@@ -2005,7 +2001,7 @@
     async function savePersonnelPermissions() {
       const rowIndex = Number(document.getElementById("permModalRowIndex").value);
       const allowedTabs = Array.from(document.querySelectorAll(".edit-pers-tab-chk:checked")).map(c => c.value);
-      const person = state.personnel.find(p => Number(p._rowIndex) === rowIndex); if (!person) return;
+      const person = state.personnel.find(p => Number(p._rowIndex) === Number(rowIndex)); if (!person) return;
       person.allowedTabs = allowedTabs;
       if (hasBackend()) { const res = await apiPost({ action: "updatePersonnel", rowIndex, adSoyad: person.adSoyad, tc: person.tc, gorevi: person.gorevi, durum: person.durum, allowedTabs }); if (res && res.ok) applyServerData(res); }
       else { renderAdminPersonnelTable(); }
@@ -2134,7 +2130,7 @@
       },
       YSC: {
         title: "YSC TÜP KONTROL FORMU & LİSTESİ (JAVA FORM)", prefix: "YSC", filterCol: "BİRİM", filterLabel: "Tüm Birimler",
-        columns: ["SIRA NO", "BİRİM", "BİRİM İÇİ KONUMU", "TÜR", "KG", "DURUM", "SON KONTROL TARİHİ", "TARİH", "SAAT", "KONUM", "PERSONEL", "AÇIKLAMA"],
+        columns: ["SIRA NO", "BİRİM", "BİRİM İÇİ KONUMU", "TÜR", "KG", "DURUM", "SON KONTROL TARİHİ", "TARİH", "SAAT", "PERSONEL", "AÇIKLAMA"],
         fields: [
           { id: "SIRA NO", label: "SIRA NO (OTOMATİK)", type: "readonly" },
           { id: "BİRİM", label: "BİRİM", type: "select", options: ["GENEL DEPO", "İDARİ BİNA", "İTFAİYE ARAÇLARI", "TİCARET MERKEZİ", "CAMİLER", "KAMU KAMPÜSÜ", "BETON SANTRALİ", "TEMİZ SU", "DOĞALGAZ", "ATIK SU", "ADM", "DM", "YADM"], required: true },
@@ -2143,7 +2139,6 @@
           { id: "KG", label: "KG", type: "select", options: ["1", "2", "4", "5", "6", "9", "10", "12", "25", "30", "50"], required: true },
           { id: "DURUM", label: "DURUM", type: "select", options: ["SAĞLAM", "ARIZALI", "BAKIM GEREKLİ"], required: true },
           { id: "SON KONTROL TARİHİ", label: "SON KONTROL TARİHİ", type: "date", required: true },
-          { id: "KONUM", label: "KONUM (ENLEM, BOYLAM)", type: "location", placeholder: "Otomatik veya konum çek..." },
           { id: "PERSONEL", label: "KONTROL EDEN PERSONEL", type: "checkboxes", source: "personnel", span2: true },
           { id: "TARİH", label: "KAYIT TARİHİ", type: "date" },
           { id: "SAAT", label: "KAYIT SAATİ", type: "time" },
@@ -2323,6 +2318,10 @@
         </div>
       ` : "";
 
+      const faultMailBtnHtml = moduleKey === "Arac_Arizalari" ? `
+        <button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="exportModuleEmail('${moduleKey}')"><i class="fa-solid fa-envelope"></i> Mail Gönder</button>
+      ` : "";
+
       container.innerHTML = `
         <div class="java-card no-print">
           <div class="java-card-header">
@@ -2347,6 +2346,7 @@
               ${equipmentTotalsBtnHtml}
               <button type="button" class="j-btn j-btn-dark j-btn-sm" onclick="exportModulePDF('${moduleKey}')"><i class="fa-solid fa-file-pdf"></i> A4 PDF Çıktı</button>
               <button type="button" class="j-btn j-btn-green j-btn-sm" onclick="exportModuleExcel('${moduleKey}')"><i class="fa-solid fa-file-excel"></i> Excel İndir</button>
+              ${faultMailBtnHtml}
             </div>
           </div>
 
@@ -2568,6 +2568,10 @@
         requestProtectedAction("Kaydı Düzenleme Şifresi", async () => { await commitModuleRecord("updateRecord", moduleKey, payload, targetRow); editingRecordRowIndex = null; renderModuleWorkspace(moduleKey); });
         return;
       }
+      if (moduleKey === "Egitimler") {
+        requestProtectedAction("Eğitim Kaydı Şifresi", async () => { await commitModuleRecord("addRecord", moduleKey, payload, null); renderModuleWorkspace(moduleKey); });
+        return;
+      }
       await commitModuleRecord("addRecord", moduleKey, payload, null);
       renderModuleWorkspace(moduleKey);
     }
@@ -2675,8 +2679,58 @@
       return { headers, rows };
     }
 
+    function groupFaultRecordsByPlate(rows) {
+      const groupsMap = new Map();
+      rows.forEach(r => {
+        const rawPlate = String(r["ARAÇ PLAKASI"] || "PLAKA BELİRTİLMEMİŞ").trim() || "PLAKA BELİRTİLMEMİŞ";
+        const key = rawPlate.toLocaleUpperCase("tr");
+        if (!groupsMap.has(key)) groupsMap.set(key, { plate: rawPlate, items: [] });
+        groupsMap.get(key).items.push(r);
+      });
+      return Array.from(groupsMap.values());
+    }
+
+    function getActiveFilterSummaryText(moduleKey) {
+      const cfg = MODULE_CONFIGS[moduleKey];
+      const parts = [];
+      const colSel = document.getElementById("modColumnFilterSelect");
+      const qInp = document.getElementById("modSearchInput");
+      if (colSel && colSel.value.trim()) parts.push(`${cfg?.filterCol || "Filtre"}: ${colSel.value.trim()}`);
+      if (qInp && qInp.value.trim()) parts.push(`Arama: "${qInp.value.trim()}"`);
+      return parts.length ? parts.join(" • ") : "Tüm Kayıtlar";
+    }
+
+    function buildGroupedFaultPrintHtml(groups, filterSummary) {
+      const subCols = ["SIRA NO", "DURUM", "ARIZA TARİHİ", "ONARIM TARİHİ", "KAYIT EDEN PERSONEL", "ONARAN YETKİLİ/FİRMA", "ARIZA AÇIKLAMASI"];
+      const sectionsHtml = groups.map(g => `
+        <div class="plate-group">
+          <div class="plate-header"><span>PLAKA: ${escapeHtml(g.plate)}</span><span>${g.items.length} Arıza Kaydı</span></div>
+          <table>
+            <thead><tr>${subCols.map(c => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead>
+            <tbody>
+              ${g.items.map(r => `<tr>${subCols.map(c => `<td>${escapeHtml(r[c] ?? "-")}</td>`).join("")}</tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      `).join("");
+
+      return `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8" /><title>ARAÇ ARIZALARI RAPORU</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,sans-serif;color:#0f172a;margin:0;padding:12px}h2{font-size:14px;font-weight:800;margin:0 0 4px 0;text-transform:uppercase}.meta{font-size:11px;color:#475569;margin-bottom:12px;font-weight:700}.plate-group{margin-bottom:14px;page-break-inside:avoid}.plate-header{display:flex;justify-content:space-between;align-items:center;background:#0f172a;color:#ffffff;padding:6px 10px;font-size:11.5px;font-weight:800;border-left:4px solid #f59e0b}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #334155;padding:5px 6px;text-align:left;vertical-align:top;word-break:break-word}th{background:#e2e8f0;font-weight:800}tr:nth-child(even) td{background:#f8fafc}</style></head><body><h2>ARAÇ ARIZALARI RAPORU (PLAKAYA GÖRE GRUPLU)</h2><div class="meta">Filtre: ${escapeHtml(filterSummary)} • Tarih: ${escapeHtml(formatDateTR(new Date()))} ${escapeHtml(formatTimeTR(new Date()))}</div>${sectionsHtml}<script>window.onload=function(){window.print();window.onafterprint=function(){window.close();};};<\/script></body></html>`;
+    }
+
     function exportModulePDF(moduleKey) {
       requestProtectedAction("A4 PDF Çıktı Şifresi", () => {
+        if (moduleKey === "Arac_Arizalari") {
+          const filteredRows = getFilteredModuleRecords(moduleKey);
+          if (!filteredRows.length) { alert("Yazdırılacak araç arıza kaydı bulunamadı."); return; }
+          const groups = groupFaultRecordsByPlate(filteredRows);
+          const filterSummary = getActiveFilterSummaryText(moduleKey);
+          const printWin = window.open("", "_blank", "width=1050,height=720");
+          if (!printWin) { alert("Açılır pencere engellendi. Lütfen tarayıcıdan izin veriniz."); return; }
+          printWin.document.write(buildGroupedFaultPrintHtml(groups, filterSummary));
+          printWin.document.close();
+          return;
+        }
+
         const { headers, rows } = extractAddedRecordsTableData(moduleKey);
         if (!headers.length || !rows.length) { alert("PDF çıktısı alınacak kayıt bulunamadı."); return; }
         const printWin = window.open("", "_blank", "width=1050,height=720");
@@ -2696,9 +2750,89 @@
         XLSX.writeFile(wb, `Eklenen_Kayitlar_${moduleKey}_${formatDateTR(new Date()).replace(/\./g, "-")}.xlsx`);
       });
     }
+
+    function exportModuleEmail(moduleKey) {
+      if (moduleKey !== "Arac_Arizalari") return;
+      const filteredRows = getFilteredModuleRecords(moduleKey);
+      if (!filteredRows.length) { alert("Mail gönderilecek araç arıza kaydı bulunamadı."); return; }
+      requestProtectedAction("Mail Gönderme Şifresi", () => {
+        document.getElementById("reportEmailTo").value = sessionStorage.getItem("portal_last_report_email") || "";
+        document.getElementById("reportEmailNote").value = "";
+        document.getElementById("emailModal").style.display = "flex";
+        setTimeout(() => document.getElementById("reportEmailTo").focus(), 80);
+      });
+    }
+
+    function closeEmailModal() {
+      document.getElementById("emailModal").style.display = "none";
+    }
+
+    function buildFaultReportPlainText(groups, filterSummary, note) {
+      const lines = [
+        "A VARDİYASI - ARAÇ ARIZALARI RAPORU (PLAKAYA GÖRE GRUPLU)",
+        `Tarih/Saat: ${formatDateTR(new Date())} ${formatTimeTR(new Date())}`,
+        `Filtre: ${filterSummary}`
+      ];
+      if (note) lines.push(`Not: ${note}`);
+      lines.push("----------------------------------------");
+
+      groups.forEach(g => {
+        lines.push(`\n[${g.plate}] (${g.items.length} Arıza)`);
+        g.items.forEach((r, i) => {
+          lines.push(
+            `${i + 1}. ${r["SIRA NO"] || "-"} | Durum: ${r["DURUM"] || "-"} | Arıza: ${normalizeDateInput(r["ARIZA TARİHİ"] || "-")} | Onarım: ${r["ONARIM TARİHİ"] ? normalizeDateInput(r["ONARIM TARİHİ"]) : "-"} | Firma: ${r["ONARAN YETKİLİ/FİRMA"] || "-"} | Açıklama: ${r["ARIZA AÇIKLAMASI"] || "-"}`
+          );
+        });
+      });
+      return lines.join("\n");
+    }
+
+    async function submitFaultEmailReport() {
+      const toEmail = document.getElementById("reportEmailTo").value.trim();
+      const note = document.getElementById("reportEmailNote").value.trim();
+      if (!toEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toEmail)) {
+        alert("Lütfen geçerli bir e-posta adresi giriniz.");
+        return;
+      }
+
+      const filteredRows = getFilteredModuleRecords("Arac_Arizalari");
+      const groups = groupFaultRecordsByPlate(filteredRows);
+      const filterSummary = getActiveFilterSummaryText("Arac_Arizalari");
+      const subject = `Araç Arızaları Raporu (${filterSummary}) - ${formatDateTR(new Date())}`;
+      const bodyText = buildFaultReportPlainText(groups, filterSummary, note);
+      const bodyHtml = buildGroupedFaultPrintHtml(groups, filterSummary).replace(/<script>[\s\S]*?<\/script>/i, "");
+
+      sessionStorage.setItem("portal_last_report_email", toEmail);
+      const btn = document.getElementById("sendFaultEmailBtn");
+      if (btn) btn.disabled = true;
+
+      try {
+        if (hasBackend()) {
+          try {
+            const res = await apiPost({
+              action: "sendFaultReportEmail",
+              to: toEmail,
+              subject: subject,
+              bodyText: bodyText,
+              bodyHtml: bodyHtml,
+              filterSummary: filterSummary,
+              groups: groups
+            });
+            if (res && res.ok) {
+              closeEmailModal();
+              alert(`Rapor ${toEmail} adresine başarıyla gönderildi.`);
+              return;
+            }
+          } catch (e) {}
+        }
+
+        closeEmailModal();
+        const mailtoUrl = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+        window.location.href = mailtoUrl;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
   </script>
 </body>
 </html>
-```[cite: 1]
-
-Başka bir özellik eklemek ya da çıkarmak istersen haber verebilirsin.
