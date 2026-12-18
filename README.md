@@ -85,6 +85,11 @@
       padding: calc(18px + var(--safe-top)) calc(18px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(18px + var(--safe-left));
     }
 
+    #portal-lock-screen.guest-fullscreen-active {
+      padding: 0;
+      background: #0f172a;
+    }
+
     .lock-box {
       background: #ffffff;
       border-top: 6px solid var(--fire-red);
@@ -94,6 +99,49 @@
       max-width: 410px;
       text-align: center;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .lock-guest-shell {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      background: #ffffff;
+      border-radius: 0;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      box-shadow: none;
+      border-top: none;
+      z-index: 10000;
+    }
+
+    .lock-guest-bar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: nowrap;
+      border-bottom: 2px solid var(--fire-amber);
+      flex-shrink: 0;
+    }
+
+    .lock-guest-iframe {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border: none;
+      background: #ffffff;
+      padding-bottom: var(--safe-bottom);
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
     }
 
     .lock-icon {
@@ -556,12 +604,6 @@
     table.records-table tr:nth-child(even) td { background: #f8fafc; }
     table.records-table tr:hover td { background: #fef2f2; }
 
-    /* ÖZLÜK KARTI */
-    .ozluk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-    .ozluk-item { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--fire-red); border-radius: 10px; padding: 10px 12px; }
-    .ozluk-item small { display: block; font-size: 10.5px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 3px; }
-    .ozluk-item strong { font-size: 13px; font-weight: 800; color: #0f172a; word-break: break-word; }
-
     /* DUYURULAR & ACİL TELEFONLAR */
     .announcements-header-card { background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #7f1d1d 100%); border-bottom: 4px solid var(--fire-amber); border-radius: 18px; padding: 18px 20px; color: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .announcement-card { background: #ffffff; border: 1px solid var(--border-light); border-left: 5px solid var(--fire-red); border-radius: 16px; padding: 16px 18px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); display: flex; flex-direction: column; gap: 10px; }
@@ -650,6 +692,7 @@
       .checkbox-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .banner-open-btn { display: none; }
       #hydrant-map-container { height: 310px; }
+      .lock-guest-bar { padding: calc(8px + var(--safe-top)) calc(10px + var(--safe-right)) 8px calc(10px + var(--safe-left)); font-size: 12px; }
     }
     @media (max-width: 360px) { .modules-grid { grid-template-columns: minmax(0, 1fr); } }
 
@@ -672,7 +715,7 @@
 
   <!-- PORTAL GİRİŞ EKRANI -->
   <div id="portal-lock-screen">
-    <div class="lock-box">
+    <div class="lock-box" id="portal-login-card">
       <div class="lock-icon"><i class="fa-solid fa-fire-extinguisher"></i></div>
       <h2 style="font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">Murat ORTAÇ İtfaiye Portal-A</h2>
       <p style="font-size: 13px; color: #64748b; margin-bottom: 16px;">Sisteme giriş yapmak için kayıtlı T.C. Kimlik Numaranızı ve portal şifresini giriniz.</p>
@@ -687,7 +730,22 @@
       <button type="button" class="j-btn j-btn-red" style="width: 100%;" id="portal-login-btn" onclick="checkPortalPassword()">
         <i class="fa-solid fa-unlock-keyhole"></i> SİSTEME GİRİŞ YAP
       </button>
+      <button type="button" class="j-btn j-btn-light" style="width: 100%; margin-top: 8px;" onclick="openGuestPortalInLockScreen()">
+        <i class="fa-solid fa-user-group"></i> MİSAFİR GİRİŞİ
+      </button>
       <p id="portal-lock-error" style="color: #dc2626; font-size: 12.5px; font-weight: 700; margin-top: 10px; display: none;"></p>
+    </div>
+
+    <div class="lock-guest-shell" id="portal-guest-shell">
+      <div class="lock-guest-bar">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          <i class="fa-solid fa-user-group" style="color:#fbbf24;flex-shrink:0;"></i> MİSAFİR GİRİŞİ
+        </div>
+        <button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="closeGuestPortalInLockScreen()">
+          <i class="fa-solid fa-arrow-left"></i> Giriş Ekranına Dön
+        </button>
+      </div>
+      <iframe id="portal-guest-iframe" class="lock-guest-iframe" src="about:blank" playsinline allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
     </div>
   </div>
 
@@ -705,32 +763,6 @@
       <div style="display: flex; gap: 8px; justify-content: center;">
         <button type="button" class="j-btn j-btn-red" onclick="confirmPinModal()">Onayla</button>
         <button type="button" class="j-btn j-btn-light" onclick="closePinModal()">İptal</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ARAÇ ARIZALARI MAİL GÖNDERME MODALI -->
-  <div id="emailModal" class="modal-backdrop">
-    <div class="modal-box" style="text-align: left; max-width: 460px;">
-      <h3 style="font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">
-        <i class="fa-solid fa-envelope-circle-check" style="color: #2563eb;"></i> Araç Arızaları Raporu Gönder
-      </h3>
-      <p style="font-size: 12.5px; color: #64748b; margin-bottom: 12px;">
-        Filtrelenmiş ve plakaya göre gruplanmış arıza listesi e-posta olarak gönderilir.
-      </p>
-      <div class="java-field" style="margin-bottom: 12px;">
-        <label class="java-label" for="reportEmailTo">Alıcı E-Posta Adresi</label>
-        <input type="email" id="reportEmailTo" class="java-input" inputmode="email" placeholder="ornek@firma.com" onkeydown="if(event.key==='Enter') submitFaultEmailReport()" />
-      </div>
-      <div class="java-field" style="margin-bottom: 14px;">
-        <label class="java-label" for="reportEmailNote">Ek Not (İsteğe Bağlı)</label>
-        <textarea id="reportEmailNote" class="java-textarea" style="min-height: 54px;" placeholder="Vardiya notu veya açıklama..."></textarea>
-      </div>
-      <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
-        <button type="button" class="j-btn j-btn-blue" id="sendFaultEmailBtn" onclick="submitFaultEmailReport()">
-          <i class="fa-solid fa-paper-plane"></i> Gönder
-        </button>
-        <button type="button" class="j-btn j-btn-light" onclick="closeEmailModal()">İptal</button>
       </div>
     </div>
   </div>
@@ -1101,6 +1133,7 @@
 
               <div class="admin-card">
                 <h2><i class="fa-solid fa-bullhorn"></i> Duyuru & Görsel Yayınla (15 Sn Üst Bildirim)</h2>
+                <input type="hidden" id="edit-ann-id" value="" />
                 <div class="java-form-grid">
                   <div class="java-field span-2"><label class="java-label">Duyuru Başlığı</label><input type="text" id="ann-title-input" class="java-input" placeholder="Duyuru başlığı..." /></div>
                   <div class="java-field span-2"><label class="java-label">Duyuru Metni</label><textarea id="ann-content-input" class="java-textarea" placeholder="Duyuru detayı..."></textarea></div>
@@ -1116,6 +1149,7 @@
                 </div>
                 <div class="btn-row-java">
                   <button type="button" class="j-btn j-btn-red" id="publish-ann-btn" onclick="publishAnnouncement()"><i class="fa-solid fa-paper-plane"></i> Duyuruyu Yayınla</button>
+                  <button type="button" class="j-btn j-btn-light" id="cancel-ann-edit-btn" style="display: none;" onclick="cancelAnnouncementEdit()">Vazgeç</button>
                 </div>
                 <div class="data-table-wrap" style="margin-top: 14px;">
                   <table class="records-table">
@@ -1147,6 +1181,8 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwVaPC_1yIhHv-rF1xQ7s9NnW3DyCMZRLP-m1WDsl7b9LTW9e8VLsJ17r_ucEwxdi5Njg/exec";
+    const GUEST_PORTAL_URL = "https://personelegitmeni-coder.github.io/misafir/";
+    const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 
     const ADMIN_TC = "12544424006";
     const ADMIN_PASS = "394397";
@@ -1227,6 +1263,8 @@
     let navigationHistory = [{ type: "tab", key: "ANA EKRAN" }];
     let isGoingBack = false;
     let isBootstrapping = false;
+    let lastAutoFilledCompanyAddress = "";
+    let lastMatchedCompanyName = "";
 
     /* HİDRANT HARİTA DURUMU */
     let hydrantMapInstance = null;
@@ -1246,6 +1284,11 @@
       const date = d instanceof Date ? d : new Date(d || Date.now());
       if (isNaN(date.getTime())) return "10:10";
       return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function getDayKeyTR(d) {
+      const date = d instanceof Date ? d : new Date(d || Date.now());
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     }
 
     function normalizeDateInput(val) {
@@ -1285,6 +1328,47 @@
       return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
+    function normalizeTrCompare(str) {
+      return String(str || "").trim().toLocaleLowerCase("tr").replace(/\s+/g, " ");
+    }
+
+    function findRegisteredCompanyByName(queryName) {
+      const q = normalizeTrCompare(queryName);
+      if (!q) return null;
+      const firms = state.modules.Firmalar || [];
+      const exact = firms.find(f => normalizeTrCompare(f["FİRMA ADI"]) === q);
+      if (exact) return exact;
+      return firms.find(f => {
+        const name = normalizeTrCompare(f["FİRMA ADI"]);
+        return name && (name.includes(q) || (q.length >= 4 && q.includes(name)));
+      }) || null;
+    }
+
+    function handleGunlukLogPlaceInput() {
+      const placeInput = document.getElementById("jf_OLAY_YER_");
+      const addrInput = document.getElementById("jf_OLAY_YER__ADRES_");
+      if (!placeInput || !addrInput) return;
+
+      const matched = findRegisteredCompanyByName(placeInput.value);
+      if (!matched) {
+        lastMatchedCompanyName = "";
+        return;
+      }
+
+      const companyName = String(matched["FİRMA ADI"] || "").trim();
+      const companyAddr = String(matched["ADRES"] || "").trim();
+      const currentAddr = addrInput.value.trim();
+      const canOverwriteAddr = !currentAddr || normalizeTrCompare(currentAddr) === normalizeTrCompare(lastAutoFilledCompanyAddress);
+
+      if (companyAddr && canOverwriteAddr) {
+        addrInput.value = companyAddr;
+        lastAutoFilledCompanyAddress = companyAddr;
+      }
+      if (companyName && normalizeTrCompare(placeInput.value) !== normalizeTrCompare(companyName) && lastMatchedCompanyName !== companyName) {
+        lastMatchedCompanyName = companyName;
+      }
+    }
+
     function parseLatLng(konumStr) {
       if (!konumStr) return null;
       const matches = String(konumStr).trim().match(/-?\d+(?:[.,]\d+)?/g);
@@ -1306,10 +1390,7 @@
 
     function getCurrentDeviceCoords() {
       return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) {
-          reject(new Error("Tarayıcınız konum servisini desteklemiyor."));
-          return;
-        }
+        if (!navigator.geolocation) { reject(new Error("Tarayıcınız konum servisini desteklemiyor.")); return; }
         navigator.geolocation.getCurrentPosition(
           (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
           (err) => reject(err),
@@ -1466,15 +1547,58 @@
       }
     }
 
+    /* 8 SAATLİK OTURUM YÖNETİMİ */
+    function getValidSavedSession() {
+      try {
+        const raw = localStorage.getItem("portal_8h_session");
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.tc || !parsed.loginAt || !parsed.dayKey) return null;
+        const now = Date.now();
+        if (parsed.dayKey !== getDayKeyTR(new Date(now))) { localStorage.removeItem("portal_8h_session"); return null; }
+        if ((now - Number(parsed.loginAt)) > SESSION_TTL_MS) { localStorage.removeItem("portal_8h_session"); return null; }
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function persistSessionUser(userObj) {
+      currentSessionUser = userObj;
+      const now = Date.now();
+      sessionStorage.setItem("portal_unlocked", "true");
+      sessionStorage.setItem("portal_session_tc", userObj.tc || "");
+      sessionStorage.setItem("portal_session_name", userObj.name || "");
+      sessionStorage.setItem("portal_session_role", userObj.role || "USER");
+      sessionStorage.setItem("portal_session_tabs", JSON.stringify(userObj.allowedTabs || ["ALL"]));
+      if (userObj.tc && String(userObj.tc).trim().length === 11) {
+        localStorage.setItem("portal_8h_session", JSON.stringify({
+          tc: String(userObj.tc).trim(),
+          name: userObj.name || "",
+          role: userObj.role || "USER",
+          allowedTabs: userObj.allowedTabs || ["ALL"],
+          loginAt: now,
+          dayKey: getDayKeyTR(new Date(now))
+        }));
+      }
+    }
+
     window.onload = async function() {
       startLiveClock();
-      const savedTc = sessionStorage.getItem("portal_session_tc") || "";
-      const savedName = sessionStorage.getItem("portal_session_name") || "Misafir / Vardiya";
-      const savedRole = sessionStorage.getItem("portal_session_role") || "USER";
-      const savedTabsRaw = sessionStorage.getItem("portal_session_tabs");
-      if (savedTc) {
-        currentSessionUser = { tc: savedTc, name: savedName, role: savedRole, allowedTabs: savedTabsRaw ? JSON.parse(savedTabsRaw) : ["ALL"] };
-        if (savedRole === "ADMIN" && savedTc === ADMIN_TC) isAdminAuthenticated = true;
+      const valid8h = getValidSavedSession();
+      if (valid8h) {
+        currentSessionUser = { tc: valid8h.tc, name: valid8h.name || valid8h.tc, role: valid8h.role || "USER", allowedTabs: valid8h.allowedTabs || ["ALL"] };
+        if (valid8h.role === "ADMIN" && valid8h.tc === ADMIN_TC) isAdminAuthenticated = true;
+        sessionStorage.setItem("portal_unlocked", "true");
+      } else {
+        const savedTc = sessionStorage.getItem("portal_session_tc") || "";
+        const savedName = sessionStorage.getItem("portal_session_name") || "Misafir / Vardiya";
+        const savedRole = sessionStorage.getItem("portal_session_role") || "USER";
+        const savedTabsRaw = sessionStorage.getItem("portal_session_tabs");
+        if (savedTc) {
+          currentSessionUser = { tc: savedTc, name: savedName, role: savedRole, allowedTabs: savedTabsRaw ? JSON.parse(savedTabsRaw) : ["ALL"] };
+          if (savedRole === "ADMIN" && savedTc === ADMIN_TC) isAdminAuthenticated = true;
+        }
       }
 
       renderMenu();
@@ -1558,10 +1682,7 @@
     function openTabByKey(key, skipHistory = false) {
       const allItems = getAllMenuItems();
       const item = allItems.find(m => m.key === key) || allItems[0];
-      if (!canUserAccessTab(item.key, item.title)) {
-        alert("Bu sekmeye erişim yetkiniz bulunmamaktadır.");
-        return;
-      }
+      if (!canUserAccessTab(item.key, item.title)) { alert("Bu sekmeye erişim yetkiniz bulunmamaktadır."); return; }
 
       if (!skipHistory && !isGoingBack) {
         const last = navigationHistory[navigationHistory.length - 1];
@@ -1649,12 +1770,26 @@
 
     function toggleFullscreenMode() {
       document.body.classList.toggle("fullscreen-mode");
-      if (activeModuleKey === "Hidrant" && hydrantMapInstance) {
-        setTimeout(() => hydrantMapInstance.invalidateSize(), 180);
-      }
+      if (activeModuleKey === "Hidrant" && hydrantMapInstance) setTimeout(() => hydrantMapInstance.invalidateSize(), 180);
     }
 
-    /* ÜST ÇIKIŞ BUTONU -> ŞİFRE GİRİŞ EKRANINI AÇAR */
+    function openGuestPortalInLockScreen() {
+      document.getElementById("portal-login-card").style.display = "none";
+      const lockScreen = document.getElementById("portal-lock-screen");
+      if (lockScreen) lockScreen.classList.add("guest-fullscreen-active");
+      const shell = document.getElementById("portal-guest-shell");
+      shell.style.display = "flex";
+      document.getElementById("portal-guest-iframe").src = GUEST_PORTAL_URL;
+    }
+
+    function closeGuestPortalInLockScreen() {
+      document.getElementById("portal-guest-iframe").src = "about:blank";
+      document.getElementById("portal-guest-shell").style.display = "none";
+      const lockScreen = document.getElementById("portal-lock-screen");
+      if (lockScreen) lockScreen.classList.remove("guest-fullscreen-active");
+      document.getElementById("portal-login-card").style.display = "block";
+    }
+
     function logoutPortal() {
       isAdminAuthenticated = false;
       currentSessionUser = { tc: "", name: "Misafir / Vardiya", role: "USER", allowedTabs: ["ALL"] };
@@ -1663,27 +1798,31 @@
       sessionStorage.removeItem("portal_session_name");
       sessionStorage.removeItem("portal_session_role");
       sessionStorage.removeItem("portal_session_tabs");
+      localStorage.removeItem("portal_8h_session");
       const tcEl = document.getElementById("portal-tc-input");
       const passEl = document.getElementById("portal-pass-input");
       const errEl = document.getElementById("portal-lock-error");
       if (tcEl) tcEl.value = "";
       if (passEl) passEl.value = "";
       if (errEl) errEl.style.display = "none";
+      closeGuestPortalInLockScreen();
       document.getElementById("portal-lock-screen").style.display = "flex";
     }
 
     async function checkInitialLockScreen() {
+      if (!state.settings.lockEnabled) {
+        closeGuestPortalInLockScreen();
+        document.getElementById("portal-lock-screen").style.display = "none";
+        return;
+      }
+      const valid8h = getValidSavedSession();
+      if (valid8h) {
+        closeGuestPortalInLockScreen();
+        document.getElementById("portal-lock-screen").style.display = "none";
+        return;
+      }
       const isUnlockedSession = sessionStorage.getItem("portal_unlocked") === "true";
-      document.getElementById("portal-lock-screen").style.display = (!!state.settings.lockEnabled && !isUnlockedSession) ? "flex" : "none";
-    }
-
-    function persistSessionUser(userObj) {
-      currentSessionUser = userObj;
-      sessionStorage.setItem("portal_unlocked", "true");
-      sessionStorage.setItem("portal_session_tc", userObj.tc || "");
-      sessionStorage.setItem("portal_session_name", userObj.name || "");
-      sessionStorage.setItem("portal_session_role", userObj.role || "USER");
-      sessionStorage.setItem("portal_session_tabs", JSON.stringify(userObj.allowedTabs || ["ALL"]));
+      document.getElementById("portal-lock-screen").style.display = isUnlockedSession ? "none" : "flex";
     }
 
     async function checkPortalPassword() {
@@ -1699,6 +1838,7 @@
         if (tc === (state.settings.adminTc || ADMIN_TC) && pass === (state.settings.adminPass || ADMIN_PASS)) {
           persistSessionUser({ tc: ADMIN_TC, name: "Murat ORTAÇ", role: "ADMIN", allowedTabs: ["ALL"] });
           isAdminAuthenticated = true;
+          closeGuestPortalInLockScreen();
           document.getElementById("portal-lock-screen").style.display = "none";
           errEl.style.display = "none";
           await syncAllFromSheet(false);
@@ -1711,6 +1851,7 @@
             const res = await apiPost({ action: "login", tc: tc, password: pass, device: navigator.platform || "Mobil/Web" });
             if (res && res.ok && res.allowed) {
               persistSessionUser(res.user || { tc: tc, name: tc, role: "PERSONEL", allowedTabs: ["ALL"] });
+              closeGuestPortalInLockScreen();
               document.getElementById("portal-lock-screen").style.display = "none";
               errEl.style.display = "none";
               await syncAllFromSheet(false);
@@ -1729,6 +1870,7 @@
         if (person.durum !== "AKTIF") { errEl.innerText = "Kullanıcı durumu PASİF!"; errEl.style.display = "block"; return; }
 
         persistSessionUser({ tc: person.tc, name: person.adSoyad, role: "PERSONEL", allowedTabs: person.allowedTabs || ["ALL"] });
+        closeGuestPortalInLockScreen();
         document.getElementById("portal-lock-screen").style.display = "none";
         errEl.style.display = "none";
         renderMenu(); renderHomeCards();
@@ -1759,6 +1901,7 @@
       if (typeof cb === "function") cb();
     }
 
+    /* DUYURULAR (EKLEME, DÜZENLEME, SİLME) */
     function handleAnnouncementImageSelect(ev) {
       const file = ev.target.files && ev.target.files[0];
       if (!file) return;
@@ -1789,17 +1932,70 @@
       document.getElementById("ann-image-preview").src = "";
       document.getElementById("ann-image-preview-box").style.display = "none";
     }
+    function startEditAnnouncement(id) {
+      const item = (state.announcements || []).find(a => String(a.id) === String(id));
+      if (!item) return;
+      document.getElementById("edit-ann-id").value = item.id;
+      document.getElementById("ann-title-input").value = item.title || "";
+      document.getElementById("ann-content-input").value = item.content || "";
+      selectedAnnouncementImageBase64 = item.image || "";
+      if (selectedAnnouncementImageBase64) {
+        document.getElementById("ann-image-preview").src = selectedAnnouncementImageBase64;
+        document.getElementById("ann-image-preview-box").style.display = "block";
+      } else {
+        document.getElementById("ann-image-preview").src = "";
+        document.getElementById("ann-image-preview-box").style.display = "none";
+      }
+      document.getElementById("publish-ann-btn").innerHTML = `<i class="fa-solid fa-check"></i> Duyuruyu Güncelle`;
+      document.getElementById("cancel-ann-edit-btn").style.display = "inline-flex";
+      document.getElementById("ann-title-input").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    function cancelAnnouncementEdit() {
+      document.getElementById("edit-ann-id").value = "";
+      document.getElementById("ann-title-input").value = "";
+      document.getElementById("ann-content-input").value = "";
+      clearAnnouncementImage();
+      document.getElementById("publish-ann-btn").innerHTML = `<i class="fa-solid fa-paper-plane"></i> Duyuruyu Yayınla`;
+      document.getElementById("cancel-ann-edit-btn").style.display = "none";
+    }
     async function publishAnnouncement() {
       if (!isAdminAuthenticated) { alert("Yalnızca Admin duyuru yayınlayabilir."); return; }
+      const editId = document.getElementById("edit-ann-id").value.trim();
       const title = document.getElementById("ann-title-input").value.trim();
       const content = document.getElementById("ann-content-input").value.trim();
       if (!title && !content && !selectedAnnouncementImageBase64) { alert("Lütfen duyuru başlığı, metni veya görsel ekleyiniz."); return; }
       const now = new Date();
+
+      if (editId) {
+        const existing = (state.announcements || []).find(a => String(a.id) === String(editId));
+        const updatedItem = Object.assign({}, existing || {}, {
+          id: editId,
+          title: title || "Vardiya Amiri Bilgilendirmesi",
+          content,
+          image: selectedAnnouncementImageBase64 || "",
+          date: formatDateTR(now),
+          time: formatTimeTR(now),
+          timestamp: now.getTime()
+        });
+        requestProtectedAction("Duyuru Düzenleme Şifresi", async () => {
+          if (hasBackend()) {
+            const res = await apiPost({ action: "updateAnnouncement", announcement: updatedItem });
+            if (res && res.ok) applyServerData(res);
+          } else {
+            const idx = state.announcements.findIndex(a => String(a.id) === String(editId));
+            if (idx > -1) state.announcements[idx] = updatedItem;
+            renderAnnouncementsFeed(); renderAdminAnnouncementsTable();
+          }
+          cancelAnnouncementEdit();
+          showAdminSavedMsg();
+        });
+        return;
+      }
+
       const item = { id: "ann_" + Date.now(), title: title || "Vardiya Amiri Bilgilendirmesi", content, image: selectedAnnouncementImageBase64 || "", author: "Murat ORTAÇ • Vardiya Amiri", date: formatDateTR(now), time: formatTimeTR(now), timestamp: now.getTime() };
       if (hasBackend()) { const res = await apiPost({ action: "addAnnouncement", announcement: item }); if (res && res.ok) applyServerData(res); }
       else { state.announcements.unshift(item); }
-      document.getElementById("ann-title-input").value = ""; document.getElementById("ann-content-input").value = "";
-      clearAnnouncementImage(); renderAnnouncementsFeed(); renderAdminAnnouncementsTable(); showTopAnnouncementBanner(item);
+      cancelAnnouncementEdit(); renderAnnouncementsFeed(); renderAdminAnnouncementsTable(); showTopAnnouncementBanner(item);
     }
     async function deleteAnnouncement(id) {
       requestProtectedAction("Duyuru Silme Şifresi", async () => {
@@ -2061,7 +2257,7 @@
     function renderAdminAnnouncementsTable() {
       const tbody = document.getElementById("admin-announcements-tbody"); if (!tbody) return;
       if (!state.announcements || !state.announcements.length) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">Henüz duyuru bulunmuyor.</td></tr>`; return; }
-      tbody.innerHTML = state.announcements.map((a, idx) => `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(a.title)}</strong></td><td>${escapeHtml((a.content || "").slice(0, 45))}</td><td>${a.image ? `<span class="badge-aktif">Var</span>` : "Yok"}</td><td>${escapeHtml(normalizeDateInput(a.date || ""))} ${escapeHtml(normalizeTimeInput(a.time || ""))}</td><td><button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteAnnouncement('${escapeHtml(a.id)}')">Sil</button></td></tr>`).join("");
+      tbody.innerHTML = state.announcements.map((a, idx) => `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(a.title)}</strong></td><td>${escapeHtml((a.content || "").slice(0, 45))}</td><td>${a.image ? `<span class="badge-aktif">Var</span>` : "Yok"}</td><td>${escapeHtml(normalizeDateInput(a.date || ""))} ${escapeHtml(normalizeTimeInput(a.time || ""))}</td><td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="startEditAnnouncement('${escapeHtml(a.id)}')">Düzenle</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteAnnouncement('${escapeHtml(a.id)}')">Sil</button></td></tr>`).join("");
     }
     function renderLoginLogsTable() {
       const tbody = document.getElementById("login-logs-tbody"); if (!tbody) return;
@@ -2100,7 +2296,7 @@
           { id: "TARİH", label: "TARİH (GG.AA.YYYY)", type: "date" },
           { id: "SAAT", label: "KAYIT SAATİ (SS:DD)", type: "time" },
           { id: "OLAY TÜRÜ", label: "OLAY TÜRÜ", type: "select", options: ["YANGIN", "TATBİKAT", "TRAFİK KAZASI", "HAYVAN KURTARMA", "ŞAHIS KURTARMA", "ASILSIZ İHBAR", "BİRİM DIŞI DESTEK", "DİĞER"], required: true },
-          { id: "OLAY YERİ", label: "OLAY YERİ", type: "text", required: true },
+          { id: "OLAY YERİ", label: "OLAY YERİ (KAYITLI FİRMA OTOMATİK)", type: "text", required: true, datalist: "companies", onInputFn: "handleGunlukLogPlaceInput()", placeholder: "Firma adı yazın veya seçin..." },
           { id: "OLAY YERİ ADRESİ", label: "OLAY YERİ ADRESİ", type: "text", required: true, span2: true },
           { id: "ÇIKIŞ SAATİ", label: "ÇIKIŞ SAATİ (SS:DD)", type: "time", required: true },
           { id: "DÖNÜŞ SAATİ", label: "DÖNÜŞ SAATİ (SS:DD)", type: "time" },
@@ -2235,16 +2431,26 @@
       const container = document.getElementById("module-workspace-content");
       if (!cfg || !container) return;
 
+      lastAutoFilledCompanyAddress = "";
+      lastMatchedCompanyName = "";
+
       const records = state.modules[moduleKey] || [];
       const nextNo = getNextSequenceNo(moduleKey, cfg.prefix);
       const todayIso = toIsoDateInput(formatDateTR(new Date()));
       const nowTime = formatTimeTR(new Date());
+
+      const companyNames = Array.from(new Set((state.modules.Firmalar || []).map(f => String(f["FİRMA ADI"] || "").trim()).filter(Boolean)));
+      const companyDatalistHtml = moduleKey === "Gunluk_Log"
+        ? `<datalist id="gunlukLogCompaniesList">${companyNames.map(n => `<option value="${escapeHtml(n)}"></option>`).join("")}</datalist>`
+        : "";
 
       const formFieldsHtml = cfg.fields.map(f => {
         const safeId = `jf_${f.id.replace(/[^a-zA-Z0-9]/g, "_")}`;
         const spanClass = f.span2 ? "java-field span-2" : "java-field";
         const reqAttr = f.required ? "required" : "";
         const phAttr = f.placeholder ? `placeholder="${escapeHtml(f.placeholder)}"` : "";
+        const listAttr = (moduleKey === "Gunluk_Log" && f.datalist === "companies") ? `list="gunlukLogCompaniesList"` : "";
+        const inputEvents = f.onInputFn ? `oninput="${f.onInputFn}" onchange="${f.onInputFn}"` : "";
 
         if (f.type === "location") return `<div class="${spanClass}"><label class="java-label" for="${safeId}">${escapeHtml(f.label)}</label><div class="java-input-group"><input type="text" id="${safeId}" class="java-input" ${phAttr} ${reqAttr} /><button type="button" class="j-btn j-btn-blue" onclick="fetchHydrantLocationToInput('${safeId}', this, false)"><i class="fa-solid fa-location-crosshairs"></i> Konum Çek</button></div></div>`;
         if (f.type === "readonly") return `<div class="${spanClass}"><label class="java-label" for="${safeId}">${escapeHtml(f.label)}</label><input type="text" id="${safeId}" class="java-input" value="${escapeHtml(nextNo)}" readonly /></div>`;
@@ -2254,7 +2460,7 @@
         if (f.type === "textarea") return `<div class="${spanClass}"><label class="java-label" for="${safeId}">${escapeHtml(f.label)}</label><textarea id="${safeId}" class="java-textarea" ${phAttr} ${reqAttr}></textarea></div>`;
         if (f.type === "select") return `<div class="${spanClass}"><label class="java-label" for="${safeId}">${escapeHtml(f.label)}</label><select id="${safeId}" class="java-select" ${reqAttr}><option value="">SEÇİNİZ...</option>${getFieldOptions(f).map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join("")}</select></div>`;
         if (f.type === "checkboxes") return `<div class="${spanClass}"><label class="java-label">${escapeHtml(f.label)} (Çoklu Seçim)</label><div class="checkbox-grid" id="${safeId}_box">${getFieldOptions(f).map(o => `<label class="chk-item"><input type="checkbox" class="${safeId}_chk" value="${escapeHtml(o)}" /><span>${escapeHtml(o)}</span></label>`).join("")}</div></div>`;
-        return `<div class="${spanClass}"><label class="java-label" for="${safeId}">${escapeHtml(f.label)}</label><input type="text" id="${safeId}" class="java-input" ${phAttr} ${reqAttr} /></div>`;
+        return `<div class="${spanClass}"><label class="java-label" for="${safeId}">${escapeHtml(f.label)}</label><input type="text" id="${safeId}" class="java-input" ${listAttr} ${inputEvents} ${phAttr} ${reqAttr} /></div>`;
       }).join("");
 
       const hydrantMapCardHtml = moduleKey === "Hidrant" ? `
@@ -2329,6 +2535,7 @@
             <span class="badge-aktif">Kayıt: ${records.length}</span>
           </div>
           <form id="javaModuleForm" onsubmit="handleModuleSubmit(event, '${moduleKey}')">
+            ${companyDatalistHtml}
             <div class="java-form-grid">${formFieldsHtml}</div>
             <div class="btn-row-java">
               <button type="submit" class="j-btn j-btn-red" id="javaSubmitBtn"><i class="fa-solid fa-floppy-disk"></i> Kaydet</button>
@@ -2372,14 +2579,9 @@
       if (moduleKey === "Hidrant") {
         if (hydrantMapInstance) {
           try { hydrantMapInstance.remove(); } catch (e) {}
-          hydrantMapInstance = null;
-          hydrantMarkersLayer = null;
-          hydrantUserLayer = null;
+          hydrantMapInstance = null; hydrantMarkersLayer = null; hydrantUserLayer = null;
         }
-        setTimeout(() => {
-          initOrUpdateHydrantMap();
-          locateUserOnHydrantMap(false);
-        }, 120);
+        setTimeout(() => { initOrUpdateHydrantMap(); locateUserOnHydrantMap(false); }, 120);
       }
     }
 
@@ -2387,9 +2589,7 @@
       const sel = document.getElementById("modColumnFilterSelect");
       const hSel = document.getElementById("modHydrantStatusFilterSelect");
       const inp = document.getElementById("modSearchInput");
-      if (sel) sel.value = "";
-      if (hSel) hSel.value = "";
-      if (inp) inp.value = "";
+      if (sel) sel.value = ""; if (hSel) hSel.value = ""; if (inp) inp.value = "";
       renderModuleTable(moduleKey);
     }
 
@@ -2398,7 +2598,6 @@
       const tbody = document.getElementById("equipmentTotalsTbody");
       if (!panel || !tbody) return;
       if (panel.style.display === "block") { panel.style.display = "none"; return; }
-
       const totals = new Map();
       (state.modules["Ekipmanlar"] || []).forEach(r => {
         const rawName = String(r["MALZEME ADI"] || "").trim();
@@ -2406,148 +2605,79 @@
         const key = rawName.toLocaleLowerCase("tr");
         const qty = parseFloat(String(r["ADET"] || "0").replace(",", ".")) || 0;
         if (!totals.has(key)) totals.set(key, { name: rawName, count: 0, totalQty: 0 });
-        const entry = totals.get(key);
-        entry.count += 1;
-        entry.totalQty += qty;
+        const entry = totals.get(key); entry.count += 1; entry.totalQty += qty;
       });
-
       const list = Array.from(totals.values()).sort((a, b) => a.name.localeCompare(b.name, "tr"));
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:#64748b;">Toplamlanacak ekipman kaydı bulunamadı.</td></tr>`;
-      } else {
-        tbody.innerHTML = list.map(it => `<tr><td><strong>${escapeHtml(it.name)}</strong></td><td>${it.count}</td><td><span class="badge-aktif">${it.totalQty}</span></td></tr>`).join("");
-      }
+      tbody.innerHTML = !list.length ? `<tr><td colspan="3" style="text-align:center;color:#64748b;">Toplamlanacak ekipman kaydı bulunamadı.</td></tr>` : list.map(it => `<tr><td><strong>${escapeHtml(it.name)}</strong></td><td>${it.count}</td><td><span class="badge-aktif">${it.totalQty}</span></td></tr>`).join("");
       panel.style.display = "block";
     }
 
     function createColoredHydrantPinIcon(statusInfo) {
-      return L.divIcon({
-        className: "hydrant-pin-marker",
-        html: `<div class="hydrant-pin-bubble" style="background:${statusInfo.color};"><i class="fa-solid ${statusInfo.icon}"></i></div>`,
-        iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -26]
-      });
+      return L.divIcon({ className: "hydrant-pin-marker", html: `<div class="hydrant-pin-bubble" style="background:${statusInfo.color};"><i class="fa-solid ${statusInfo.icon}"></i></div>`, iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -26] });
     }
-
     function setHydrantStatusFilter(filterVal) {
       activeHydrantStatusFilter = filterVal;
       document.querySelectorAll("#hydrantStatusFilterBar .hydrant-filter-pill").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-hfilter") === filterVal));
       initOrUpdateHydrantMap();
     }
-
     async function locateUserOnHydrantMap(centerMap = false) {
-      try {
-        const coords = await getCurrentDeviceCoords();
-        userCurrentCoords = coords;
-        initOrUpdateHydrantMap();
-        if (centerMap && hydrantMapInstance) {
-          hydrantMapInstance.setView([coords.lat, coords.lng], 14);
-        }
-      } catch (e) {
-        renderNearbyActiveHydrants();
-      }
+      try { const coords = await getCurrentDeviceCoords(); userCurrentCoords = coords; initOrUpdateHydrantMap(); if (centerMap && hydrantMapInstance) hydrantMapInstance.setView([coords.lat, coords.lng], 14); }
+      catch (e) { renderNearbyActiveHydrants(); }
     }
-
     function renderNearbyActiveHydrants() {
-      const tbody = document.getElementById("nearbyHydrantsTbody");
-      if (!tbody) return;
-      if (!userCurrentCoords) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">Mevcut konum alınamadı. Yukarıdaki "Konumumu Bul" butonuna basıp konum izni veriniz.</td></tr>`;
-        return;
-      }
-
-      const nearby = (state.modules["Hidrant"] || [])
-        .map(rec => {
-          if (String(rec["DURUM"] || "").trim().toLowerCase() !== "faal") return null;
-          const coords = parseLatLng(rec["KONUM"]);
-          if (!coords) return null;
-          const distKm = calculateDistanceKm(userCurrentCoords.lat, userCurrentCoords.lng, coords.lat, coords.lng);
-          if (distKm > 3) return null;
-          return { rec, coords, distKm };
-        })
-        .filter(Boolean)
-        .sort((a, b) => a.distKm - b.distKm);
-
-      if (!nearby.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">3 km çapında faal hidrant bulunamadı.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = nearby.map(item => `
-        <tr>
-          <td><strong>${escapeHtml(item.rec["SIRA NO"] || "-")}</strong></td>
-          <td>${escapeHtml(item.rec["BÖLGE"] || "-")}</td>
-          <td>${escapeHtml(item.rec["ADRES"] || "-")}</td>
-          <td>${escapeHtml(item.rec["BASINC"] || "-")}</td>
-          <td><span class="badge-aktif">${item.distKm < 1 ? Math.round(item.distKm * 1000) + " m" : item.distKm.toFixed(2) + " km"}</span></td>
-          <td style="white-space:nowrap;">
-            <button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="focusHydrantPinOnMap(${item.rec._rowIndex})"><i class="fa-solid fa-location-dot"></i></button>
-            <button type="button" class="j-btn j-btn-green j-btn-sm" onclick="navigateFromCurrentLocationToCoords(${item.coords.lat}, ${item.coords.lng})"><i class="fa-solid fa-diamond-turn-right"></i> Git</button>
-          </td>
-        </tr>
-      `).join("");
+      const tbody = document.getElementById("nearbyHydrantsTbody"); if (!tbody) return;
+      if (!userCurrentCoords) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">Mevcut konum alınamadı. Yukarıdaki "Konumumu Bul" butonuna basıp konum izni veriniz.</td></tr>`; return; }
+      const nearby = (state.modules["Hidrant"] || []).map(rec => {
+        if (String(rec["DURUM"] || "").trim().toLowerCase() !== "faal") return null;
+        const coords = parseLatLng(rec["KONUM"]); if (!coords) return null;
+        const distKm = calculateDistanceKm(userCurrentCoords.lat, userCurrentCoords.lng, coords.lat, coords.lng);
+        if (distKm > 3) return null;
+        return { rec, coords, distKm };
+      }).filter(Boolean).sort((a, b) => a.distKm - b.distKm);
+      if (!nearby.length) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">3 km çapında faal hidrant bulunamadı.</td></tr>`; return; }
+      tbody.innerHTML = nearby.map(item => `<tr><td><strong>${escapeHtml(item.rec["SIRA NO"] || "-")}</strong></td><td>${escapeHtml(item.rec["BÖLGE"] || "-")}</td><td>${escapeHtml(item.rec["ADRES"] || "-")}</td><td>${escapeHtml(item.rec["BASINC"] || "-")}</td><td><span class="badge-aktif">${item.distKm < 1 ? Math.round(item.distKm * 1000) + " m" : item.distKm.toFixed(2) + " km"}</span></td><td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="focusHydrantPinOnMap(${item.rec._rowIndex})"><i class="fa-solid fa-location-dot"></i></button> <button type="button" class="j-btn j-btn-green j-btn-sm" onclick="navigateFromCurrentLocationToCoords(${item.coords.lat}, ${item.coords.lng})"><i class="fa-solid fa-diamond-turn-right"></i> Git</button></td></tr>`).join("");
     }
-
     function initOrUpdateHydrantMap() {
-      const mapEl = document.getElementById("hydrant-map-container");
-      if (!mapEl || typeof L === "undefined") return;
-
+      const mapEl = document.getElementById("hydrant-map-container"); if (!mapEl || typeof L === "undefined") return;
       if (!hydrantMapInstance) {
         hydrantMapInstance = L.map("hydrant-map-container", { center: [37.0715, 35.4210], zoom: 14 });
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap", maxZoom: 19 }).addTo(hydrantMapInstance);
         hydrantMarkersLayer = L.layerGroup().addTo(hydrantMapInstance);
         hydrantUserLayer = L.layerGroup().addTo(hydrantMapInstance);
       }
-
-      hydrantMarkersLayer.clearLayers();
-      if (hydrantUserLayer) hydrantUserLayer.clearLayers();
-      hydrantMarkersByRow = {};
-
-      const bounds = [];
-      let pinCount = 0;
-
+      hydrantMarkersLayer.clearLayers(); if (hydrantUserLayer) hydrantUserLayer.clearLayers(); hydrantMarkersByRow = {};
+      const bounds = []; let pinCount = 0;
       if (userCurrentCoords && hydrantUserLayer) {
         L.circle([userCurrentCoords.lat, userCurrentCoords.lng], { radius: 3000, color: "#2563eb", fillColor: "#3b82f6", fillOpacity: 0.08, weight: 1.5 }).addTo(hydrantUserLayer);
         L.circleMarker([userCurrentCoords.lat, userCurrentCoords.lng], { radius: 8, color: "#ffffff", weight: 2.5, fillColor: "#2563eb", fillOpacity: 1 }).bindPopup("<strong>Mevcut Konumunuz</strong><br>3 km yarıçap gösteriliyor.").addTo(hydrantUserLayer);
         bounds.push([userCurrentCoords.lat, userCurrentCoords.lng]);
       }
-
       (state.modules["Hidrant"] || []).forEach((rec, idx) => {
         const durumVal = String(rec["DURUM"] || "").trim();
         if (activeHydrantStatusFilter !== "ALL" && durumVal.toLowerCase() !== activeHydrantStatusFilter.toLowerCase()) return;
-        const coords = parseLatLng(rec["KONUM"]);
-        if (!coords) return;
+        const coords = parseLatLng(rec["KONUM"]); if (!coords) return;
         const st = getHydrantStatusStyle(durumVal);
         const marker = L.marker([coords.lat, coords.lng], { icon: createColoredHydrantPinIcon(st) });
         const sira = rec["SIRA NO"] || `HDR-${idx + 1}`;
         marker.bindPopup(`<div class="hydrant-popup-box"><strong>${escapeHtml(sira)} • ${escapeHtml(rec["TÜR"] || "Hidrant")}</strong><div><span class="hydrant-status-badge" style="background:${st.bg};color:${st.textColor};">${escapeHtml(st.label)}</span></div><div style="margin-top:5px;"><b>Bölge:</b> ${escapeHtml(rec["BÖLGE"] || "-")}</div><div><b>Basınç:</b> ${escapeHtml(rec["BASINC"] || "-")} | <b>Marka:</b> ${escapeHtml(rec["MARKA"] || "-")}</div><div><b>Adres:</b> ${escapeHtml(rec["ADRES"] || "-")}</div>${rec["AÇIKLAMA"] ? `<div><b>Not:</b> ${escapeHtml(rec["AÇIKLAMA"])}</div>` : ""}<button type="button" class="hydrant-popup-btn" onclick="navigateFromCurrentLocationToCoords(${coords.lat}, ${coords.lng})"><i class="fa-solid fa-diamond-turn-right"></i> Git (Yol Tarifi)</button></div>`);
         marker.addTo(hydrantMarkersLayer);
         if (rec._rowIndex !== undefined) hydrantMarkersByRow[String(rec._rowIndex)] = marker;
-        bounds.push([coords.lat, coords.lng]);
-        pinCount += 1;
+        bounds.push([coords.lat, coords.lng]); pinCount += 1;
       });
-
-      const badge = document.getElementById("hydrantPinCountBadge");
-      if (badge) badge.innerText = `${pinCount} Pin`;
+      const badge = document.getElementById("hydrantPinCountBadge"); if (badge) badge.innerText = `${pinCount} Pin`;
       if (bounds.length === 1) hydrantMapInstance.setView(bounds[0], 15);
       else if (bounds.length > 1) hydrantMapInstance.fitBounds(bounds, { padding: [30, 30] });
-
       setTimeout(() => { if (hydrantMapInstance) hydrantMapInstance.invalidateSize(); }, 180);
       renderNearbyActiveHydrants();
     }
-
     function focusHydrantPinOnMap(rowIndex) {
-      const mapCard = document.getElementById("hydrantMapCard");
-      if (mapCard) mapCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const mapCard = document.getElementById("hydrantMapCard"); if (mapCard) mapCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
       if (activeHydrantStatusFilter !== "ALL") setHydrantStatusFilter("ALL");
-      setTimeout(() => {
-        const marker = hydrantMarkersByRow[String(rowIndex)];
-        if (marker && hydrantMapInstance) { hydrantMapInstance.setView(marker.getLatLng(), 17); marker.openPopup(); }
-      }, 220);
+      setTimeout(() => { const marker = hydrantMarkersByRow[String(rowIndex)]; if (marker && hydrantMapInstance) { hydrantMapInstance.setView(marker.getLatLng(), 17); marker.openPopup(); } }, 220);
     }
 
     function collectModuleFormData(moduleKey) {
-      const cfg = MODULE_CONFIGS[moduleKey];
-      const payload = {};
+      const cfg = MODULE_CONFIGS[moduleKey]; const payload = {};
       cfg.fields.forEach(f => {
         const safeId = `jf_${f.id.replace(/[^a-zA-Z0-9]/g, "_")}`;
         if (f.type === "checkboxes") payload[f.id] = Array.from(document.querySelectorAll(`.${safeId}_chk:checked`)).map(c => c.value).join(", ");
@@ -2561,8 +2691,7 @@
     }
 
     async function handleModuleSubmit(ev, moduleKey) {
-      ev.preventDefault();
-      const payload = collectModuleFormData(moduleKey);
+      ev.preventDefault(); const payload = collectModuleFormData(moduleKey);
       if (editingRecordRowIndex !== null) {
         const targetRow = editingRecordRowIndex;
         requestProtectedAction("Kaydı Düzenleme Şifresi", async () => { await commitModuleRecord("updateRecord", moduleKey, payload, targetRow); editingRecordRowIndex = null; renderModuleWorkspace(moduleKey); });
@@ -2572,15 +2701,11 @@
         requestProtectedAction("Eğitim Kaydı Şifresi", async () => { await commitModuleRecord("addRecord", moduleKey, payload, null); renderModuleWorkspace(moduleKey); });
         return;
       }
-      await commitModuleRecord("addRecord", moduleKey, payload, null);
-      renderModuleWorkspace(moduleKey);
+      await commitModuleRecord("addRecord", moduleKey, payload, null); renderModuleWorkspace(moduleKey);
     }
 
     async function commitModuleRecord(action, moduleKey, payload, rowIndex) {
-      if (hasBackend()) {
-        const res = await apiPost({ action, sheet: moduleKey, rowIndex, data: payload });
-        if (res && res.ok) { applyServerData(res); return; }
-      }
+      if (hasBackend()) { const res = await apiPost({ action, sheet: moduleKey, rowIndex, data: payload }); if (res && res.ok) { applyServerData(res); return; } }
       const list = state.modules[moduleKey] || [];
       if (action === "addRecord") list.push(Object.assign({ _rowIndex: list.length + 2 }, payload));
       else if (action === "updateRecord") { const idx = list.findIndex(r => Number(r._rowIndex) === Number(rowIndex)); if (idx > -1) list[idx] = Object.assign({ _rowIndex: rowIndex }, payload); }
@@ -2592,6 +2717,8 @@
       const rec = (state.modules[moduleKey] || []).find(r => Number(r._rowIndex) === Number(rowIndex));
       if (!cfg || !rec) return;
       editingRecordRowIndex = Number(rowIndex);
+      lastAutoFilledCompanyAddress = "";
+      lastMatchedCompanyName = "";
       document.getElementById("javaFormTitle").innerHTML = `<i class="fa-solid fa-pen-to-square"></i> KAYIT DÜZENLENİYOR (${escapeHtml(rec["SIRA NO"] || "#" + rowIndex)})`;
       document.getElementById("javaSubmitBtn").innerHTML = `<i class="fa-solid fa-check"></i> Değişiklikleri Kaydet`;
       document.getElementById("javaCancelBtn").style.display = "inline-flex";
@@ -2630,42 +2757,26 @@
     }
 
     function renderModuleTable(moduleKey) {
-      const cfg = MODULE_CONFIGS[moduleKey];
-      const tbody = document.getElementById("moduleRecordsTbody");
-      const countEl = document.getElementById("modFilteredCount");
+      const cfg = MODULE_CONFIGS[moduleKey]; const tbody = document.getElementById("moduleRecordsTbody"); const countEl = document.getElementById("modFilteredCount");
       if (!cfg || !tbody) return;
       const filtered = getFilteredModuleRecords(moduleKey);
       if (countEl) countEl.innerText = filtered.length;
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="${cfg.columns.length + 1}" style="text-align:center;color:#64748b;padding:16px;">Henüz kayıt bulunmuyor.</td></tr>`;
-        return;
-      }
+      if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="${cfg.columns.length + 1}" style="text-align:center;color:#64748b;padding:16px;">Henüz kayıt bulunmuyor.</td></tr>`; return; }
       tbody.innerHTML = filtered.map(r => {
         const coords = parseLatLng(r["KONUM"]);
         const cellsHtml = cfg.columns.map(col => {
-          const rawVal = r[col];
-          const displayVal = formatTableCellDisplay(moduleKey, col, rawVal);
-          if (moduleKey === "Hidrant" && col === "DURUM") {
-            const st = getHydrantStatusStyle(rawVal);
-            return `<td><span class="hydrant-status-badge" style="background:${st.bg};color:${st.textColor};"><span class="hydrant-dot" style="background:${st.color};"></span>${escapeHtml(st.label)}</span></td>`;
-          }
-          if (col === "KONUM" && coords) {
-            return `<td data-export-text="${escapeHtml(`${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`)}"><button type="button" class="j-btn j-btn-green j-btn-sm" onclick="navigateFromCurrentLocationToCoords(${coords.lat}, ${coords.lng})"><i class="fa-solid fa-diamond-turn-right"></i> Git</button></td>`;
-          }
-          if (moduleKey === "Sunumlar" && col === "SUNUM LİNKİ") {
-            const safeUrl = normalizeExternalUrl(rawVal);
-            if (safeUrl) return `<td data-export-text="${escapeHtml(safeUrl)}"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="j-btn j-btn-blue j-btn-sm"><i class="fa-solid fa-up-right-from-square"></i> Aç</a></td>`;
-          }
+          const rawVal = r[col]; const displayVal = formatTableCellDisplay(moduleKey, col, rawVal);
+          if (moduleKey === "Hidrant" && col === "DURUM") { const st = getHydrantStatusStyle(rawVal); return `<td><span class="hydrant-status-badge" style="background:${st.bg};color:${st.textColor};"><span class="hydrant-dot" style="background:${st.color};"></span>${escapeHtml(st.label)}</span></td>`; }
+          if (col === "KONUM" && coords) return `<td data-export-text="${escapeHtml(`${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`)}"><button type="button" class="j-btn j-btn-green j-btn-sm" onclick="navigateFromCurrentLocationToCoords(${coords.lat}, ${coords.lng})"><i class="fa-solid fa-diamond-turn-right"></i> Git</button></td>`;
+          if (moduleKey === "Sunumlar" && col === "SUNUM LİNKİ") { const safeUrl = normalizeExternalUrl(rawVal); if (safeUrl) return `<td data-export-text="${escapeHtml(safeUrl)}"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="j-btn j-btn-blue j-btn-sm"><i class="fa-solid fa-up-right-from-square"></i> Aç</a></td>`; }
           return `<td>${escapeHtml(displayVal)}</td>`;
         }).join("");
-
         return `<tr><td class="no-print" data-export-ignore="true" style="white-space:nowrap;">${(moduleKey === "Hidrant" && coords) ? `<button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="focusHydrantPinOnMap(${r._rowIndex})" title="Haritada Göster"><i class="fa-solid fa-location-dot"></i></button> ` : ""}<button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="startModuleRecordEdit('${moduleKey}', ${r._rowIndex})">Düzenle</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteModuleRecord('${moduleKey}', ${r._rowIndex})">Sil</button></td>${cellsHtml}</tr>`;
       }).join("");
     }
 
     function extractAddedRecordsTableData(moduleKey) {
-      const cfg = MODULE_CONFIGS[moduleKey];
-      const table = document.getElementById("eklenenKayitlarTable");
+      const cfg = MODULE_CONFIGS[moduleKey]; const table = document.getElementById("eklenenKayitlarTable");
       if (!table) return { headers: cfg ? cfg.columns.slice() : [], rows: [] };
       const headers = Array.from(table.querySelectorAll("thead th")).filter(th => !th.classList.contains("no-print") && th.dataset.exportIgnore !== "true").map(th => th.innerText.trim());
       const rows = [];
@@ -2691,16 +2802,14 @@
     }
 
     function getActiveFilterSummaryText(moduleKey) {
-      const cfg = MODULE_CONFIGS[moduleKey];
-      const parts = [];
-      const colSel = document.getElementById("modColumnFilterSelect");
-      const qInp = document.getElementById("modSearchInput");
+      const cfg = MODULE_CONFIGS[moduleKey]; const parts = [];
+      const colSel = document.getElementById("modColumnFilterSelect"); const qInp = document.getElementById("modSearchInput");
       if (colSel && colSel.value.trim()) parts.push(`${cfg?.filterCol || "Filtre"}: ${colSel.value.trim()}`);
       if (qInp && qInp.value.trim()) parts.push(`Arama: "${qInp.value.trim()}"`);
       return parts.length ? parts.join(" • ") : "Tüm Kayıtlar";
     }
 
-    function buildGroupedFaultPrintHtml(groups, filterSummary) {
+    function buildGroupedFaultPrintHtml(groups, filterSummary, autoPrint = true) {
       const subCols = ["SIRA NO", "DURUM", "ARIZA TARİHİ", "ONARIM TARİHİ", "KAYIT EDEN PERSONEL", "ONARAN YETKİLİ/FİRMA", "ARIZA AÇIKLAMASI"];
       const sectionsHtml = groups.map(g => `
         <div class="plate-group">
@@ -2708,13 +2817,18 @@
           <table>
             <thead><tr>${subCols.map(c => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead>
             <tbody>
-              ${g.items.map(r => `<tr>${subCols.map(c => `<td>${escapeHtml(r[c] ?? "-")}</td>`).join("")}</tr>`).join("")}
+              ${g.items.map(r => `<tr>${subCols.map(c => {
+                const raw = r[c] ?? "-";
+                const formatted = isDateColumnName(c) && String(raw).trim() !== "-" ? normalizeDateInput(raw) : raw;
+                return `<td>${escapeHtml(formatted)}</td>`;
+              }).join("")}</tr>`).join("")}
             </tbody>
           </table>
         </div>
       `).join("");
 
-      return `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8" /><title>ARAÇ ARIZALARI RAPORU</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,sans-serif;color:#0f172a;margin:0;padding:12px}h2{font-size:14px;font-weight:800;margin:0 0 4px 0;text-transform:uppercase}.meta{font-size:11px;color:#475569;margin-bottom:12px;font-weight:700}.plate-group{margin-bottom:14px;page-break-inside:avoid}.plate-header{display:flex;justify-content:space-between;align-items:center;background:#0f172a;color:#ffffff;padding:6px 10px;font-size:11.5px;font-weight:800;border-left:4px solid #f59e0b}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #334155;padding:5px 6px;text-align:left;vertical-align:top;word-break:break-word}th{background:#e2e8f0;font-weight:800}tr:nth-child(even) td{background:#f8fafc}</style></head><body><h2>ARAÇ ARIZALARI RAPORU (PLAKAYA GÖRE GRUPLU)</h2><div class="meta">Filtre: ${escapeHtml(filterSummary)} • Tarih: ${escapeHtml(formatDateTR(new Date()))} ${escapeHtml(formatTimeTR(new Date()))}</div>${sectionsHtml}<script>window.onload=function(){window.print();window.onafterprint=function(){window.close();};};<\/script></body></html>`;
+      const scriptTag = autoPrint ? `<script>window.onload=function(){window.print();window.onafterprint=function(){window.close();};};<\/script>` : "";
+      return `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8" /><title>ARAÇ ARIZALARI RAPORU</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,sans-serif;color:#0f172a;margin:0;padding:12px}h2{font-size:14px;font-weight:800;margin:0 0 4px 0;text-transform:uppercase}.meta{font-size:11px;color:#475569;margin-bottom:12px;font-weight:700}.plate-group{margin-bottom:14px;page-break-inside:avoid}.plate-header{display:flex;justify-content:space-between;align-items:center;background:#0f172a;color:#ffffff;padding:6px 10px;font-size:11.5px;font-weight:800;border-left:4px solid #f59e0b}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #334155;padding:5px 6px;text-align:left;vertical-align:top;word-break:break-word}th{background:#e2e8f0;font-weight:800}tr:nth-child(even) td{background:#f8fafc}</style></head><body><h2>ARAÇ ARIZALARI RAPORU (PLAKAYA GÖRE GRUPLU)</h2><div class="meta">Filtre: ${escapeHtml(filterSummary)} • Tarih: ${escapeHtml(formatDateTR(new Date()))} ${escapeHtml(formatTimeTR(new Date()))}</div>${sectionsHtml}${scriptTag}</body></html>`;
     }
 
     function exportModulePDF(moduleKey) {
@@ -2726,11 +2840,10 @@
           const filterSummary = getActiveFilterSummaryText(moduleKey);
           const printWin = window.open("", "_blank", "width=1050,height=720");
           if (!printWin) { alert("Açılır pencere engellendi. Lütfen tarayıcıdan izin veriniz."); return; }
-          printWin.document.write(buildGroupedFaultPrintHtml(groups, filterSummary));
+          printWin.document.write(buildGroupedFaultPrintHtml(groups, filterSummary, true));
           printWin.document.close();
           return;
         }
-
         const { headers, rows } = extractAddedRecordsTableData(moduleKey);
         if (!headers.length || !rows.length) { alert("PDF çıktısı alınacak kayıt bulunamadı."); return; }
         const printWin = window.open("", "_blank", "width=1050,height=720");
@@ -2751,22 +2864,6 @@
       });
     }
 
-    function exportModuleEmail(moduleKey) {
-      if (moduleKey !== "Arac_Arizalari") return;
-      const filteredRows = getFilteredModuleRecords(moduleKey);
-      if (!filteredRows.length) { alert("Mail gönderilecek araç arıza kaydı bulunamadı."); return; }
-      requestProtectedAction("Mail Gönderme Şifresi", () => {
-        document.getElementById("reportEmailTo").value = sessionStorage.getItem("portal_last_report_email") || "";
-        document.getElementById("reportEmailNote").value = "";
-        document.getElementById("emailModal").style.display = "flex";
-        setTimeout(() => document.getElementById("reportEmailTo").focus(), 80);
-      });
-    }
-
-    function closeEmailModal() {
-      document.getElementById("emailModal").style.display = "none";
-    }
-
     function buildFaultReportPlainText(groups, filterSummary, note) {
       const lines = [
         "A VARDİYASI - ARAÇ ARIZALARI RAPORU (PLAKAYA GÖRE GRUPLU)",
@@ -2775,7 +2872,6 @@
       ];
       if (note) lines.push(`Not: ${note}`);
       lines.push("----------------------------------------");
-
       groups.forEach(g => {
         lines.push(`\n[${g.plate}] (${g.items.length} Arıza)`);
         g.items.forEach((r, i) => {
@@ -2787,51 +2883,26 @@
       return lines.join("\n");
     }
 
-    async function submitFaultEmailReport() {
-      const toEmail = document.getElementById("reportEmailTo").value.trim();
-      const note = document.getElementById("reportEmailNote").value.trim();
-      if (!toEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toEmail)) {
-        alert("Lütfen geçerli bir e-posta adresi giriniz.");
-        return;
-      }
+    function exportModuleEmail(moduleKey) {
+      if (moduleKey !== "Arac_Arizalari") return;
+      const filteredRows = getFilteredModuleRecords(moduleKey);
+      if (!filteredRows.length) { alert("Mail gönderilecek araç arıza kaydı bulunamadı."); return; }
 
-      const filteredRows = getFilteredModuleRecords("Arac_Arizalari");
-      const groups = groupFaultRecordsByPlate(filteredRows);
-      const filterSummary = getActiveFilterSummaryText("Arac_Arizalari");
-      const subject = `Araç Arızaları Raporu (${filterSummary}) - ${formatDateTR(new Date())}`;
-      const bodyText = buildFaultReportPlainText(groups, filterSummary, note);
-      const bodyHtml = buildGroupedFaultPrintHtml(groups, filterSummary).replace(/<script>[\s\S]*?<\/script>/i, "");
+      requestProtectedAction("Mail Gönderme Şifresi", () => {
+        const groups = groupFaultRecordsByPlate(filteredRows);
+        const filterSummary = getActiveFilterSummaryText(moduleKey);
+        const subject = `Araç Arızaları PDF Raporu (${filterSummary}) - ${formatDateTR(new Date())}`;
+        const bodyText = buildFaultReportPlainText(groups, filterSummary, "PDF çıktısı açılmıştır; e-posta uygulamasına ekleyip gönderebilirsiniz.");
 
-      sessionStorage.setItem("portal_last_report_email", toEmail);
-      const btn = document.getElementById("sendFaultEmailBtn");
-      if (btn) btn.disabled = true;
-
-      try {
-        if (hasBackend()) {
-          try {
-            const res = await apiPost({
-              action: "sendFaultReportEmail",
-              to: toEmail,
-              subject: subject,
-              bodyText: bodyText,
-              bodyHtml: bodyHtml,
-              filterSummary: filterSummary,
-              groups: groups
-            });
-            if (res && res.ok) {
-              closeEmailModal();
-              alert(`Rapor ${toEmail} adresine başarıyla gönderildi.`);
-              return;
-            }
-          } catch (e) {}
+        const pdfWin = window.open("", "_blank", "width=1050,height=720");
+        if (pdfWin) {
+          pdfWin.document.write(buildGroupedFaultPrintHtml(groups, filterSummary, true));
+          pdfWin.document.close();
         }
 
-        closeEmailModal();
-        const mailtoUrl = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
-        window.location.href = mailtoUrl;
-      } finally {
-        if (btn) btn.disabled = false;
-      }
+        const mailtoUrl = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+        setTimeout(() => { window.location.href = mailtoUrl; }, 450);
+      });
     }
   </script>
 </body>
