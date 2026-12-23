@@ -578,6 +578,7 @@
     .j-btn-amber { background: #d97706; color: #fff; }
     .j-btn-light { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
     .j-btn-sm { padding: 6px 10px; min-height: 32px; font-size: 11.5px; border-radius: 8px; }
+    .j-btn:disabled { opacity: 0.48; cursor: not-allowed; }
 
     /* HİDRANT HARİTA & DURUM RENKLENDİRME */
     #hydrant-map-container { width: 100%; height: 390px; border-radius: 14px; border: 1.5px solid #cbd5e1; overflow: hidden; z-index: 1; background: #e2e8f0; }
@@ -648,6 +649,7 @@
     .status-btn.passive-mode.selected { background: #dc2626; border-color: #991b1b; color: #ffffff; }
     .badge-aktif { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
     .badge-pasif { background: #fee2e2; color: #991b1b; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .badge-gizli { background: #e2e8f0; color: #0f172a; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; margin-left: 4px; }
 
     /* PIN / DÜZENLEME MODALLARI */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9800; }
@@ -1097,6 +1099,8 @@
                   <div class="java-field"><label class="java-label">YAKINI TELEFON</label><input type="text" id="new-pers-yakini-tel" class="java-input" placeholder="Yakını telefonu" /></div>
                   <div class="java-field"><label class="java-label">NOMEX BEDEN ÖLÇÜSÜ</label><input type="text" id="new-pers-nomex" class="java-input" placeholder="Örn: 50 / L" /></div>
                   <div class="java-field"><label class="java-label">NOMEX BOT NUMARASI</label><input type="text" id="new-pers-bot" class="java-input" placeholder="Örn: 43" /></div>
+                  <div class="java-field"><label class="java-label">AYAKKABI NUMARASI</label><input type="text" id="new-pers-ayakkabi" class="java-input" placeholder="Örn: 42" /></div>
+                  <div class="java-field"><label class="java-label">EHLİYET</label><input type="text" id="new-pers-ehliyet" class="java-input" placeholder="Örn: B, C, CE" /></div>
                   <div class="java-field"><label class="java-label">PANTOLON BEDENİ</label><input type="text" id="new-pers-pantolon" class="java-input" placeholder="Pantolon bedeni" /></div>
                   <div class="java-field"><label class="java-label">MONT BEDENİ</label><input type="text" id="new-pers-mont" class="java-input" placeholder="Mont bedeni" /></div>
                   <div class="java-field"><label class="java-label">TİŞÖRT BEDENİ</label><input type="text" id="new-pers-tisort" class="java-input" placeholder="Tişört bedeni" /></div>
@@ -1104,13 +1108,14 @@
                   <div class="java-field"><label class="java-label">GÖREVİ</label><input type="text" id="new-pers-role" class="java-input" placeholder="İtfaiye Eri / Şoför / Vardiya Amiri" /></div>
                   <div class="java-field"><label class="java-label">EN SON MEZUN OLDUĞU OKUL</label><input type="text" id="new-pers-okul" class="java-input" placeholder="Mezun olduğu okul" /></div>
                   <div class="java-field"><label class="java-label">DURUMU</label><select id="new-pers-status" class="java-select"><option value="AKTIF">AKTIF</option><option value="PASIF">PASIF</option></select></div>
+                  <div class="java-field"><label class="java-label">SİTEDE GÖRÜNÜRLÜK</label><select id="new-pers-hidden" class="java-select"><option value="0">Normal (Tüm Sitede Görünsün)</option><option value="1">Gizli (Sadece Admin'de Kalsın)</option></select></div>
                   <div class="java-field span-2"><label class="java-label">AÇIKLAMA</label><textarea id="new-pers-aciklama" class="java-textarea" placeholder="Ek özlük notları..."></textarea></div>
                   <div class="java-field span-2"><label class="java-label">Görebileceği Sekmeler (Seçim Yapınız)</label><div id="new-pers-tabs" class="checkbox-grid"></div></div>
                 </div>
                 <button type="button" class="j-btn j-btn-red" onclick="addNewPersonnel()"><i class="fa-solid fa-user-plus"></i> Personel Ekle (Tüm Sitede Aktif Olsun)</button>
                 <div class="data-table-wrap" style="margin-top: 14px;">
                   <table class="records-table">
-                    <thead><tr><th>#</th><th>TC KİMLİK NO</th><th>ADI SOYADI</th><th>GÖREVİ</th><th>TELEFONU</th><th>KAN GRUBU</th><th>NOMEX / BOT</th><th>İLK YARDIM KART</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
+                    <thead><tr><th>#</th><th>TC KİMLİK NO</th><th>ADI SOYADI</th><th>GÖREVİ</th><th>TELEFONU</th><th>KAN GRUBU</th><th>AYAKKABI / EHLİYET</th><th>NOMEX / BOT</th><th>İLK YARDIM KART</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
                     <tbody id="admin-personnel-tbody"></tbody>
                   </table>
                 </div>
@@ -1180,7 +1185,7 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwVaPC_1yIhHv-rF1xQ7s9NnW3DyCMZRLP-m1WDsl7b9LTW9e8VLsJ17r_ucEwxdi5Njg/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwOKhR2ZqmS54SfQbr-F5W1TZ9h3tCXYrIMPQ5ydQrdiRyMNbFzXkCEiX-jSKkyinCk/exec";
     const GUEST_PORTAL_URL = "https://personelegitmeni-coder.github.io/misafir/";
     const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 
@@ -1191,6 +1196,7 @@
     const PERSONNEL_PROFILE_COLUMNS = [
       "TC KİMLİK NO", "ADI SOYADI", "TELEFONU", "KAN GRUBU", "ADRESİ",
       "YAKINI AD SOYAD", "YAKINI TELEFON", "NOMEX BEDEN ÖLÇÜSÜ", "NOMEX BOT NUMARASI",
+      "AYAKKABI NUMARASI", "EHLİYET",
       "PANTOLON BEDENİ", "MONT BEDENİ", "TİŞÖRT BEDENİ", "İLK YARDIMCI KART GEÇERLLİLİK TARİHİ",
       "GÖREVİ", "EN SON MEZUN OLDUĞU OKUL", "AÇIKLAMA"
     ];
@@ -1225,15 +1231,15 @@
         adminEmail: ADMIN_EMAIL
       },
       personnel: [
-        { _rowIndex: 2, tc: ADMIN_TC, adSoyad: "Murat ORTAÇ", telefonu: "05323943946", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "Vardiya Amiri", mezunOkul: "", aciklama: "", durum: "AKTIF", allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
-        { _rowIndex: 3, tc: "", adSoyad: "Oğuzhan KARAPINAR", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "Şoför", mezunOkul: "", aciklama: "", durum: "AKTIF", allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
-        { _rowIndex: 4, tc: "", adSoyad: "Mehmet AŞICI", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "İtfaiye Eri", mezunOkul: "", aciklama: "", durum: "AKTIF", allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
-        { _rowIndex: 5, tc: "", adSoyad: "Muhammet GÜL", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "Şoför", mezunOkul: "", aciklama: "", durum: "AKTIF", allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
-        { _rowIndex: 6, tc: "", adSoyad: "Can BUZDAĞ", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "Şoför", mezunOkul: "", aciklama: "", durum: "AKTIF", allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
-        { _rowIndex: 7, tc: "", adSoyad: "Veysi GÜLSÜN", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "İtfaiye Eri", mezunOkul: "", aciklama: "", durum: "AKTIF", allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
-        { _rowIndex: 8, tc: "", adSoyad: "Berkay KESKİN", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "İtfaiye Eri", mezunOkul: "", aciklama: "", durum: "AKTIF", allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
-        { _rowIndex: 9, tc: "", adSoyad: "Ferhat DOĞAN", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "İtfaiye Eri", mezunOkul: "", aciklama: "", durum: "AKTIF", allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
-        { _rowIndex: 10, tc: "", adSoyad: "Ramazan BAYTEKİN", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "İtfaiye Eri", mezunOkul: "", aciklama: "", durum: "AKTIF", allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" }
+        { _rowIndex: 2, tc: ADMIN_TC, adSoyad: "Murat ORTAÇ", telefonu: "05323943946", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", ayakkabiNumarasi: "", ehliyet: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "Vardiya Amiri", mezunOkul: "", aciklama: "", durum: "AKTIF", gizli: false, allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
+        { _rowIndex: 3, tc: "", adSoyad: "Oğuzhan KARAPINAR", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", ayakkabiNumarasi: "", ehliyet: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "Şoför", mezunOkul: "", aciklama: "", durum: "AKTIF", gizli: false, allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
+        { _rowIndex: 4, tc: "", adSoyad: "Mehmet AŞICI", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", ayakkabiNumarasi: "", ehliyet: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "İtfaiye Eri", mezunOkul: "", aciklama: "", durum: "AKTIF", gizli: false, allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
+        { _rowIndex: 5, tc: "", adSoyad: "Muhammet GÜL", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", ayakkabiNumarasi: "", ehliyet: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "Şoför", mezunOkul: "", aciklama: "", durum: "AKTIF", gizli: false, allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
+        { _rowIndex: 6, tc: "", adSoyad: "Can BUZDAĞ", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", ayakkabiNumarasi: "", ehliyet: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "Şoför", mezunOkul: "", aciklama: "", durum: "AKTIF", gizli: false, allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
+        { _rowIndex: 7, tc: "", adSoyad: "Veysi GÜLSÜN", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", ayakkabiNumarasi: "", ehliyet: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "İtfaiye Eri", mezunOkul: "", aciklama: "", durum: "AKTIF", gizli: false, allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
+        { _rowIndex: 8, tc: "", adSoyad: "Berkay KESKİN", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", ayakkabiNumarasi: "", ehliyet: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "İtfaiye Eri", mezunOkul: "", aciklama: "", durum: "AKTIF", gizli: false, allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
+        { _rowIndex: 9, tc: "", adSoyad: "Ferhat DOĞAN", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", ayakkabiNumarasi: "", ehliyet: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "İtfaiye Eri", mezunOkul: "", aciklama: "", durum: "AKTIF", gizli: false, allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" },
+        { _rowIndex: 10, tc: "", adSoyad: "Ramazan BAYTEKİN", telefonu: "", kanGrubu: "", adresi: "", yakiniAdSoyad: "", yakiniTelefon: "", nomexBeden: "", nomexBot: "", ayakkabiNumarasi: "", ehliyet: "", pantolonBedeni: "", montBedeni: "", tisortBedeni: "", ilkYardimTarihi: "", gorevi: "İtfaiye Eri", mezunOkul: "", aciklama: "", durum: "AKTIF", gizli: false, allowedTabs: ["ALL"], eklenmeTarihi: "01.01.1988" }
       ],
       customTabs: [],
       vehicles: [
@@ -1329,7 +1335,23 @@
     }
 
     function normalizeTrCompare(str) {
-      return String(str || "").trim().toLocaleLowerCase("tr").replace(/\s+/g, " ");
+      return String(str || "")
+        .replace(/İ/g, "i")
+        .replace(/I/g, "ı")
+        .replace(/Ş/g, "ş")
+        .replace(/Ğ/g, "ğ")
+        .replace(/Ü/g, "ü")
+        .replace(/Ö/g, "ö")
+        .replace(/Ç/g, "ç")
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, " ");
+    }
+
+    function isPersonHidden(p) {
+      if (!p) return false;
+      if (p.gizli === true || p.gizli === 1 || String(p.gizli || "").toUpperCase() === "GİZLİ" || String(p.gizli || "").toUpperCase() === "EVET") return true;
+      return String(p.durum || "").toUpperCase() === "GİZLİ";
     }
 
     function findRegisteredCompanyByName(queryName) {
@@ -1340,7 +1362,7 @@
       if (exact) return exact;
       return firms.find(f => {
         const name = normalizeTrCompare(f["FİRMA ADI"]);
-        return name && (name.includes(q) || (q.length >= 4 && q.includes(name)));
+        return name && (name.includes(q) || (q.length >= 2 && name.startsWith(q)) || (q.length >= 4 && q.includes(name)));
       }) || null;
     }
 
@@ -1461,7 +1483,10 @@
     }
 
     function getActivePersonnelNames() {
-      return (state.personnel || []).filter(p => (p.durum || "AKTIF").toUpperCase() === "AKTIF").map(p => p.adSoyad).filter(Boolean);
+      return (state.personnel || [])
+        .filter(p => (p.durum || "AKTIF").toUpperCase() === "AKTIF" && !isPersonHidden(p))
+        .map(p => p.adSoyad)
+        .filter(Boolean);
     }
 
     function getActiveVehiclePlates() {
@@ -1499,7 +1524,13 @@
     function applyServerData(data) {
       if (!data || !data.ok) return;
       if (data.settings) state.settings = Object.assign({}, state.settings, data.settings);
-      if (Array.isArray(data.personnel)) state.personnel = data.personnel;
+      if (Array.isArray(data.personnel)) {
+        state.personnel = data.personnel.map(p => Object.assign({}, p, {
+          gizli: isPersonHidden(p),
+          ayakkabiNumarasi: p.ayakkabiNumarasi || p["AYAKKABI NUMARASI"] || "",
+          ehliyet: p.ehliyet || p["EHLİYET"] || ""
+        }));
+      }
       if (Array.isArray(data.customTabs)) state.customTabs = data.customTabs;
       if (Array.isArray(data.vehicles)) state.vehicles = data.vehicles;
       if (Array.isArray(data.logs)) state.logs = data.logs;
@@ -2150,25 +2181,36 @@
       if (!adSoyad) { alert("Lütfen personel ADI SOYADI bilgisini giriniz."); return; }
       if (tc && tc.length !== 11) { alert("T.C. Kimlik No giriliyorsa 11 haneli olmalıdır."); return; }
       const allowedTabs = Array.from(document.querySelectorAll(".new-pers-tab-chk:checked")).map(c => c.value);
+      const isHidden = document.getElementById("new-pers-hidden")?.value === "1";
+      const ayakkabiNumarasi = document.getElementById("new-pers-ayakkabi")?.value.trim() || "";
+      const ehliyet = document.getElementById("new-pers-ehliyet")?.value.trim() || "";
       const payload = {
         "TC KİMLİK NO": tc, "ADI SOYADI": adSoyad, "TELEFONU": document.getElementById("new-pers-tel").value.trim(),
         "KAN GRUBU": document.getElementById("new-pers-kan").value.trim(), "ADRESİ": document.getElementById("new-pers-adres").value.trim(),
         "YAKINI AD SOYAD": document.getElementById("new-pers-yakini-ad").value.trim(), "YAKINI TELEFON": document.getElementById("new-pers-yakini-tel").value.trim(),
         "NOMEX BEDEN ÖLÇÜSÜ": document.getElementById("new-pers-nomex").value.trim(), "NOMEX BOT NUMARASI": document.getElementById("new-pers-bot").value.trim(),
+        "AYAKKABI NUMARASI": ayakkabiNumarasi, "EHLİYET": ehliyet,
         "PANTOLON BEDENİ": document.getElementById("new-pers-pantolon").value.trim(), "MONT BEDENİ": document.getElementById("new-pers-mont").value.trim(),
         "TİŞÖRT BEDENİ": document.getElementById("new-pers-tisort").value.trim(), "İLK YARDIMCI KART GEÇERLLİLİK TARİHİ": document.getElementById("new-pers-ilkyardim").value.trim(),
         "GÖREVİ": document.getElementById("new-pers-role").value.trim() || "İtfaiye Personeli", "EN SON MEZUN OLDUĞU OKUL": document.getElementById("new-pers-okul").value.trim(),
-        "AÇIKLAMA": document.getElementById("new-pers-aciklama").value.trim(), durum: document.getElementById("new-pers-status").value, allowedTabs
+        "AÇIKLAMA": document.getElementById("new-pers-aciklama").value.trim(), durum: document.getElementById("new-pers-status").value, gizli: isHidden, allowedTabs
       };
       if (hasBackend()) { const res = await apiPost(Object.assign({ action: "addPersonnel" }, payload)); if (res && res.ok) applyServerData(res); }
-      else { state.personnel.push({ _rowIndex: state.personnel.length + 2, tc, adSoyad, telefonu: payload["TELEFONU"], kanGrubu: payload["KAN GRUBU"], adresi: payload["ADRESİ"], yakiniAdSoyad: payload["YAKINI AD SOYAD"], yakiniTelefon: payload["YAKINI TELEFON"], nomexBeden: payload["NOMEX BEDEN ÖLÇÜSÜ"], nomexBot: payload["NOMEX BOT NUMARASI"], pantolonBedeni: payload["PANTOLON BEDENİ"], montBedeni: payload["MONT BEDENİ"], tisortBedeni: payload["TİŞÖRT BEDENİ"], ilkYardimTarihi: payload["İLK YARDIMCI KART GEÇERLLİLİK TARİHİ"], gorevi: payload["GÖREVİ"], mezunOkul: payload["EN SON MEZUN OLDUĞU OKUL"], aciklama: payload["AÇIKLAMA"], durum: payload.durum, allowedTabs: allowedTabs.length ? allowedTabs : ["ALL"], eklenmeTarihi: formatDateTR(new Date()) }); renderAdminPersonnelTable(); }
-      ["new-pers-tc", "new-pers-name", "new-pers-tel", "new-pers-kan", "new-pers-adres", "new-pers-yakini-ad", "new-pers-yakini-tel", "new-pers-nomex", "new-pers-bot", "new-pers-pantolon", "new-pers-mont", "new-pers-tisort", "new-pers-ilkyardim", "new-pers-role", "new-pers-okul", "new-pers-aciklama"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      else { state.personnel.push({ _rowIndex: state.personnel.length + 2, tc, adSoyad, telefonu: payload["TELEFONU"], kanGrubu: payload["KAN GRUBU"], adresi: payload["ADRESİ"], yakiniAdSoyad: payload["YAKINI AD SOYAD"], yakiniTelefon: payload["YAKINI TELEFON"], nomexBeden: payload["NOMEX BEDEN ÖLÇÜSÜ"], nomexBot: payload["NOMEX BOT NUMARASI"], ayakkabiNumarasi, ehliyet, pantolonBedeni: payload["PANTOLON BEDENİ"], montBedeni: payload["MONT BEDENİ"], tisortBedeni: payload["TİŞÖRT BEDENİ"], ilkYardimTarihi: payload["İLK YARDIMCI KART GEÇERLLİLİK TARİHİ"], gorevi: payload["GÖREVİ"], mezunOkul: payload["EN SON MEZUN OLDUĞU OKUL"], aciklama: payload["AÇIKLAMA"], durum: payload.durum, gizli: isHidden, allowedTabs: allowedTabs.length ? allowedTabs : ["ALL"], eklenmeTarihi: formatDateTR(new Date()) }); renderAdminPersonnelTable(); }
+      ["new-pers-tc", "new-pers-name", "new-pers-tel", "new-pers-kan", "new-pers-adres", "new-pers-yakini-ad", "new-pers-yakini-tel", "new-pers-nomex", "new-pers-bot", "new-pers-ayakkabi", "new-pers-ehliyet", "new-pers-pantolon", "new-pers-mont", "new-pers-tisort", "new-pers-ilkyardim", "new-pers-role", "new-pers-okul", "new-pers-aciklama"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      const hEl = document.getElementById("new-pers-hidden"); if (hEl) hEl.value = "0";
       if (activeModuleKey) renderModuleWorkspace(activeModuleKey); showAdminSavedMsg();
     }
     function openEditPersonModal(rowIndex) {
       const p = (state.personnel || []).find(item => Number(item._rowIndex) === Number(rowIndex)); if (!p) return;
       document.getElementById("editPersRowIndex").value = rowIndex;
-      const mapVals = { "TC KİMLİK NO": p.tc || "", "ADI SOYADI": p.adSoyad || "", "TELEFONU": p.telefonu || "", "KAN GRUBU": p.kanGrubu || "", "ADRESİ": p.adresi || "", "YAKINI AD SOYAD": p.yakiniAdSoyad || "", "YAKINI TELEFON": p.yakiniTelefon || "", "NOMEX BEDEN ÖLÇÜSÜ": p.nomexBeden || "", "NOMEX BOT NUMARASI": p.nomexBot || "", "PANTOLON BEDENİ": p.pantolonBedeni || "", "MONT BEDENİ": p.montBedeni || "", "TİŞÖRT BEDENİ": p.tisortBedeni || "", "İLK YARDIMCI KART GEÇERLLİLİK TARİHİ": p.ilkYardimTarihi || "", "GÖREVİ": p.gorevi || "", "EN SON MEZUN OLDUĞU OKUL": p.mezunOkul || "", "AÇIKLAMA": p.aciklama || "" };
+      const mapVals = {
+        "TC KİMLİK NO": p.tc || "", "ADI SOYADI": p.adSoyad || "", "TELEFONU": p.telefonu || "", "KAN GRUBU": p.kanGrubu || "", "ADRESİ": p.adresi || "",
+        "YAKINI AD SOYAD": p.yakiniAdSoyad || "", "YAKINI TELEFON": p.yakiniTelefon || "", "NOMEX BEDEN ÖLÇÜSÜ": p.nomexBeden || "", "NOMEX BOT NUMARASI": p.nomexBot || "",
+        "AYAKKABI NUMARASI": p.ayakkabiNumarasi || p["AYAKKABI NUMARASI"] || "", "EHLİYET": p.ehliyet || p["EHLİYET"] || "",
+        "PANTOLON BEDENİ": p.pantolonBedeni || "", "MONT BEDENİ": p.montBedeni || "", "TİŞÖRT BEDENİ": p.tisortBedeni || "",
+        "İLK YARDIMCI KART GEÇERLLİLİK TARİHİ": p.ilkYardimTarihi || "", "GÖREVİ": p.gorevi || "", "EN SON MEZUN OLDUĞU OKUL": p.mezunOkul || "", "AÇIKLAMA": p.aciklama || ""
+      };
       document.getElementById("editPersFieldsGrid").innerHTML = PERSONNEL_PROFILE_COLUMNS.map(col => `<div class="${(col === "ADRESİ" || col === "AÇIKLAMA") ? "java-field span-2" : "java-field"}"><label class="java-label" for="ep_${col.replace(/[^a-zA-Z0-9]/g, "_")}">${escapeHtml(col)}</label><input type="text" id="ep_${col.replace(/[^a-zA-Z0-9]/g, "_")}" class="java-input" value="${escapeHtml(mapVals[col])}" /></div>`).join("");
       document.getElementById("editPersonModal").style.display = "flex";
     }
@@ -2179,8 +2221,8 @@
       const updatedPayload = {};
       PERSONNEL_PROFILE_COLUMNS.forEach(col => { updatedPayload[col] = document.getElementById("ep_" + col.replace(/[^a-zA-Z0-9]/g, "_")).value.trim(); });
       requestProtectedAction("Personel Özlük Düzenleme Şifresi", async () => {
-        if (hasBackend()) { const res = await apiPost(Object.assign({ action: "updatePersonnel", rowIndex, durum: p.durum || "AKTIF", allowedTabs: p.allowedTabs || ["ALL"] }, updatedPayload)); if (res && res.ok) applyServerData(res); }
-        else { Object.assign(p, { tc: updatedPayload["TC KİMLİK NO"], adSoyad: updatedPayload["ADI SOYADI"], telefonu: updatedPayload["TELEFONU"], kanGrubu: updatedPayload["KAN GRUBU"], adresi: updatedPayload["ADRESİ"], yakiniAdSoyad: updatedPayload["YAKINI AD SOYAD"], yakiniTelefon: updatedPayload["YAKINI TELEFON"], nomexBeden: updatedPayload["NOMEX BEDEN ÖLÇÜSÜ"], nomexBot: updatedPayload["NOMEX BOT NUMARASI"], pantolonBedeni: updatedPayload["PANTOLON BEDENİ"], montBedeni: updatedPayload["MONT BEDENİ"], tisortBedeni: updatedPayload["TİŞÖRT BEDENİ"], ilkYardimTarihi: updatedPayload["İLK YARDIMCI KART GEÇERLLİLİK TARİHİ"], gorevi: updatedPayload["GÖREVİ"], mezunOkul: updatedPayload["EN SON MEZUN OLDUĞU OKUL"], aciklama: updatedPayload["AÇIKLAMA"] }); renderAdminPersonnelTable(); }
+        if (hasBackend()) { const res = await apiPost(Object.assign({ action: "updatePersonnel", rowIndex, durum: p.durum || "AKTIF", gizli: !!p.gizli, allowedTabs: p.allowedTabs || ["ALL"] }, updatedPayload)); if (res && res.ok) applyServerData(res); }
+        else { Object.assign(p, { tc: updatedPayload["TC KİMLİK NO"], adSoyad: updatedPayload["ADI SOYADI"], telefonu: updatedPayload["TELEFONU"], kanGrubu: updatedPayload["KAN GRUBU"], adresi: updatedPayload["ADRESİ"], yakiniAdSoyad: updatedPayload["YAKINI AD SOYAD"], yakiniTelefon: updatedPayload["YAKINI TELEFON"], nomexBeden: updatedPayload["NOMEX BEDEN ÖLÇÜSÜ"], nomexBot: updatedPayload["NOMEX BOT NUMARASI"], ayakkabiNumarasi: updatedPayload["AYAKKABI NUMARASI"], ehliyet: updatedPayload["EHLİYET"], pantolonBedeni: updatedPayload["PANTOLON BEDENİ"], montBedeni: updatedPayload["MONT BEDENİ"], tisortBedeni: updatedPayload["TİŞÖRT BEDENİ"], ilkYardimTarihi: updatedPayload["İLK YARDIMCI KART GEÇERLLİLİK TARİHİ"], gorevi: updatedPayload["GÖREVİ"], mezunOkul: updatedPayload["EN SON MEZUN OLDUĞU OKUL"], aciklama: updatedPayload["AÇIKLAMA"] }); renderAdminPersonnelTable(); }
         closeEditPersonModal(); showAdminSavedMsg();
       });
     }
@@ -2199,10 +2241,53 @@
       const allowedTabs = Array.from(document.querySelectorAll(".edit-pers-tab-chk:checked")).map(c => c.value);
       const person = state.personnel.find(p => Number(p._rowIndex) === Number(rowIndex)); if (!person) return;
       person.allowedTabs = allowedTabs;
-      if (hasBackend()) { const res = await apiPost({ action: "updatePersonnel", rowIndex, adSoyad: person.adSoyad, tc: person.tc, gorevi: person.gorevi, durum: person.durum, allowedTabs }); if (res && res.ok) applyServerData(res); }
+      if (hasBackend()) { const res = await apiPost({ action: "updatePersonnel", rowIndex, adSoyad: person.adSoyad, tc: person.tc, gorevi: person.gorevi, durum: person.durum, gizli: !!person.gizli, allowedTabs }); if (res && res.ok) applyServerData(res); }
       else { renderAdminPersonnelTable(); }
       if (currentSessionUser.tc && currentSessionUser.tc === person.tc) { currentSessionUser.allowedTabs = allowedTabs; renderMenu(); renderHomeCards(); }
       closePermModal(); showAdminSavedMsg();
+    }
+    async function setPersonnelHiddenState(rowIndex, targetHidden) {
+      const p = state.personnel.find(item => Number(item._rowIndex) === Number(rowIndex)); if (!p) return;
+      const nextHidden = !!targetHidden;
+      p.gizli = nextHidden;
+      if (String(p.durum || "").toUpperCase() === "GİZLİ" && !nextHidden) p.durum = "AKTIF";
+      if (hasBackend()) {
+        try {
+          const res = await apiPost({
+            action: "updatePersonnel",
+            rowIndex: Number(rowIndex),
+            "TC KİMLİK NO": p.tc || "",
+            "ADI SOYADI": p.adSoyad || "",
+            "TELEFONU": p.telefonu || "",
+            "KAN GRUBU": p.kanGrubu || "",
+            "ADRESİ": p.adresi || "",
+            "YAKINI AD SOYAD": p.yakiniAdSoyad || "",
+            "YAKINI TELEFON": p.yakiniTelefon || "",
+            "NOMEX BEDEN ÖLÇÜSÜ": p.nomexBeden || "",
+            "NOMEX BOT NUMARASI": p.nomexBot || "",
+            "AYAKKABI NUMARASI": p.ayakkabiNumarasi || "",
+            "EHLİYET": p.ehliyet || "",
+            "PANTOLON BEDENİ": p.pantolonBedeni || "",
+            "MONT BEDENİ": p.montBedeni || "",
+            "TİŞÖRT BEDENİ": p.tisortBedeni || "",
+            "İLK YARDIMCI KART GEÇERLLİLİK TARİHİ": p.ilkYardimTarihi || "",
+            "GÖREVİ": p.gorevi || "",
+            "EN SON MEZUN OLDUĞU OKUL": p.mezunOkul || "",
+            "AÇIKLAMA": p.aciklama || "",
+            durum: p.durum || "AKTIF",
+            gizli: nextHidden,
+            allowedTabs: p.allowedTabs || ["ALL"]
+          });
+          if (res && res.ok) applyServerData(res);
+        } catch (e) {}
+      }
+      renderAdminPersonnelTable();
+      if (activeModuleKey) renderModuleWorkspace(activeModuleKey);
+      showAdminSavedMsg();
+    }
+    async function togglePersonnelHidden(rowIndex) {
+      const p = state.personnel.find(item => Number(item._rowIndex) === Number(rowIndex)); if (!p) return;
+      await setPersonnelHiddenState(rowIndex, !isPersonHidden(p));
     }
     async function togglePersonnelStatus(rowIndex) {
       if (hasBackend()) { const res = await apiPost({ action: "togglePersonnelStatus", rowIndex: Number(rowIndex) }); if (res && res.ok) applyServerData(res); }
@@ -2218,10 +2303,12 @@
     }
     function renderAdminPersonnelTable() {
       const tbody = document.getElementById("admin-personnel-tbody"); if (!tbody) return;
-      if (!state.personnel || !state.personnel.length) { tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#64748b;">Kayıtlı personel yok.</td></tr>`; return; }
+      if (!state.personnel || !state.personnel.length) { tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#64748b;">Kayıtlı personel yok.</td></tr>`; return; }
       tbody.innerHTML = state.personnel.map((p, idx) => {
         const isAktif = (p.durum || "AKTIF") === "AKTIF";
-        return `<tr><td>${idx + 1}</td><td>${escapeHtml(p.tc || "-")}</td><td><strong>${escapeHtml(p.adSoyad)}</strong></td><td>${escapeHtml(p.gorevi || "-")}</td><td>${escapeHtml(p.telefonu || "-")}</td><td>${escapeHtml(p.kanGrubu || "-")}</td><td>${escapeHtml((p.nomexBeden || "-") + " / " + (p.nomexBot || "-"))}</td><td>${escapeHtml(normalizeDateInput(p.ilkYardimTarihi || "-"))}</td><td><span class="${isAktif ? "badge-aktif" : "badge-pasif"}">${escapeHtml(p.durum || "AKTIF")}</span></td><td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="openEditPersonModal(${p._rowIndex})">Özlük</button> <button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="openPermModal(${p._rowIndex})">Sekmeler</button> <button type="button" class="j-btn j-btn-light j-btn-sm" onclick="togglePersonnelStatus(${p._rowIndex})">${isAktif ? "Pasif" : "Aktif"}</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deletePersonnelRow(${p._rowIndex})">Sil</button></td></tr>`;
+        const hidden = isPersonHidden(p);
+        const shoeLicense = `${p.ayakkabiNumarasi || p["AYAKKABI NUMARASI"] || "-"} / ${p.ehliyet || p["EHLİYET"] || "-"}`;
+        return `<tr><td>${idx + 1}</td><td>${escapeHtml(p.tc || "-")}</td><td><strong>${escapeHtml(p.adSoyad)}</strong></td><td>${escapeHtml(p.gorevi || "-")}</td><td>${escapeHtml(p.telefonu || "-")}</td><td>${escapeHtml(p.kanGrubu || "-")}</td><td>${escapeHtml(shoeLicense)}</td><td>${escapeHtml((p.nomexBeden || "-") + " / " + (p.nomexBot || "-"))}</td><td>${escapeHtml(normalizeDateInput(p.ilkYardimTarihi || "-"))}</td><td><span class="${isAktif ? "badge-aktif" : "badge-pasif"}">${escapeHtml(p.durum || "AKTIF")}</span>${hidden ? `<span class="badge-gizli">GİZLİ</span>` : ""}</td><td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="openEditPersonModal(${p._rowIndex})">Özlük</button> <button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="openPermModal(${p._rowIndex})">Sekmeler</button> <button type="button" class="j-btn j-btn-dark j-btn-sm" onclick="setPersonnelHiddenState(${p._rowIndex}, true)" ${hidden ? "disabled" : ""}>Gizle</button> <button type="button" class="j-btn j-btn-green j-btn-sm" onclick="setPersonnelHiddenState(${p._rowIndex}, false)" ${!hidden ? "disabled" : ""}>Göster</button> <button type="button" class="j-btn j-btn-light j-btn-sm" onclick="togglePersonnelStatus(${p._rowIndex})">${isAktif ? "Pasif" : "Aktif"}</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deletePersonnelRow(${p._rowIndex})">Sil</button></td></tr>`;
       }).join("");
     }
     async function addNewVehicle() {
@@ -2602,7 +2689,7 @@
       (state.modules["Ekipmanlar"] || []).forEach(r => {
         const rawName = String(r["MALZEME ADI"] || "").trim();
         if (!rawName) return;
-        const key = rawName.toLocaleLowerCase("tr");
+        const key = normalizeTrCompare(rawName);
         const qty = parseFloat(String(r["ADET"] || "0").replace(",", ".")) || 0;
         if (!totals.has(key)) totals.set(key, { name: rawName, count: 0, totalQty: 0 });
         const entry = totals.get(key); entry.count += 1; entry.totalQty += qty;
@@ -2741,12 +2828,12 @@
       const cfg = MODULE_CONFIGS[moduleKey];
       const colFilterVal = (document.getElementById("modColumnFilterSelect")?.value || "").trim();
       const hStatusFilterVal = (document.getElementById("modHydrantStatusFilterSelect")?.value || "").trim();
-      const q = (document.getElementById("modSearchInput")?.value || "").toLowerCase().trim();
+      const q = normalizeTrCompare(document.getElementById("modSearchInput")?.value || "");
       let list = (state.modules[moduleKey] || []).slice().reverse();
-      if (cfg && cfg.filterCol && colFilterVal) list = list.filter(r => String(r[cfg.filterCol] || "").trim().toLowerCase() === colFilterVal.toLowerCase());
-      if (moduleKey === "Hidrant" && hStatusFilterVal) list = list.filter(r => String(r["DURUM"] || "").trim().toLowerCase() === hStatusFilterVal.toLowerCase());
+      if (cfg && cfg.filterCol && colFilterVal) list = list.filter(r => normalizeTrCompare(r[cfg.filterCol]) === normalizeTrCompare(colFilterVal));
+      if (moduleKey === "Hidrant" && hStatusFilterVal) list = list.filter(r => normalizeTrCompare(r["DURUM"]) === normalizeTrCompare(hStatusFilterVal));
       if (!q) return list;
-      return list.filter(r => Object.values(r).join(" ").toLowerCase().includes(q));
+      return list.filter(r => normalizeTrCompare(Object.values(r).join(" ")).includes(q));
     }
 
     function formatTableCellDisplay(moduleKey, col, rawVal) {
@@ -2809,6 +2896,12 @@
       return parts.length ? parts.join(" • ") : "Tüm Kayıtlar";
     }
 
+    function formatOptionalDateForPrint(rawVal) {
+      const trimmed = String(rawVal ?? "").trim();
+      if (!trimmed || trimmed === "-") return "-";
+      return normalizeDateInput(trimmed);
+    }
+
     function buildGroupedFaultPrintHtml(groups, filterSummary, autoPrint = true) {
       const subCols = ["SIRA NO", "DURUM", "ARIZA TARİHİ", "ONARIM TARİHİ", "KAYIT EDEN PERSONEL", "ONARAN YETKİLİ/FİRMA", "ARIZA AÇIKLAMASI"];
       const sectionsHtml = groups.map(g => `
@@ -2818,8 +2911,8 @@
             <thead><tr>${subCols.map(c => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead>
             <tbody>
               ${g.items.map(r => `<tr>${subCols.map(c => {
-                const raw = r[c] ?? "-";
-                const formatted = isDateColumnName(c) && String(raw).trim() !== "-" ? normalizeDateInput(raw) : raw;
+                const raw = r[c];
+                const formatted = isDateColumnName(c) ? formatOptionalDateForPrint(raw) : (String(raw ?? "").trim() || "-");
                 return `<td>${escapeHtml(formatted)}</td>`;
               }).join("")}</tr>`).join("")}
             </tbody>
@@ -2876,7 +2969,7 @@
         lines.push(`\n[${g.plate}] (${g.items.length} Arıza)`);
         g.items.forEach((r, i) => {
           lines.push(
-            `${i + 1}. ${r["SIRA NO"] || "-"} | Durum: ${r["DURUM"] || "-"} | Arıza: ${normalizeDateInput(r["ARIZA TARİHİ"] || "-")} | Onarım: ${r["ONARIM TARİHİ"] ? normalizeDateInput(r["ONARIM TARİHİ"]) : "-"} | Firma: ${r["ONARAN YETKİLİ/FİRMA"] || "-"} | Açıklama: ${r["ARIZA AÇIKLAMASI"] || "-"}`
+            `${i + 1}. ${r["SIRA NO"] || "-"} | Durum: ${r["DURUM"] || "-"} | Arıza: ${formatOptionalDateForPrint(r["ARIZA TARİHİ"])} | Onarım: ${formatOptionalDateForPrint(r["ONARIM TARİHİ"])} | Firma: ${r["ONARAN YETKİLİ/FİRMA"] || "-"} | Açıklama: ${r["ARIZA AÇIKLAMASI"] || "-"}`
           );
         });
       });
