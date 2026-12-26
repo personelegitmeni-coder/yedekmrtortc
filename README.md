@@ -1446,7 +1446,7 @@
   </div>
   <div id="print-export-stage" style="display:none;"></div>
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnBNrgN9Fu3mePlgHKNqMhVThAQa80cMSGlnqDMmxi2bAWILsIbMHhS4ITgGp8B5O9Pg/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWwYQosNh8TKP2NFXv7V8rek2k6YOlKH-HgSVvND2dDpPj2R_SOlUssG42tNrBagjjcg/exec";
     const GUEST_PORTAL_URL = "https://personelegitmeni-coder.github.io/misafir/";
     const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
     const ADMIN_IDLE_TIMEOUT_MS = 2 * 60 * 1000;
